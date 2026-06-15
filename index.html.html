@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>DSA.learn — Master Data Structures & Algorithms</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0d0f14;
+  --bg2:     #13161e;
+  --bg3:     #1a1e2a;
+  --card:    #161923;
+  --border:  #252b3b;
+  --accent:  #6c63ff;
+  --accent2: #8b85ff;
+  --accent3: #4845cc;
+  --neon:    #00e5ff;
+  --neon2:   #00b8cc;
+  --green:   #00d68f;
+  --red:     #ff4d6d;
+  --yellow:  #ffd166;
+  --purple:  #c77dff;
+  --text:    #e8eaf0;
+  --muted:   #6b7280;
+  --glow:    rgba(108,99,255,.25);
+  --shadow:  rgba(0,0,0,.6);
+  --grad:    linear-gradient(135deg,#6c63ff,#00e5ff);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── NAV ── */
+nav {
+  background:rgba(13,15,20,.92);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  padding:0 1.5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  height:64px; position:sticky; top:0; z-index:200;
+}
+.logo { display:flex; flex-direction:column; }
+.logo-title {
+  font-size:1.15rem; font-weight:800; color:var(--text);
+  display:flex; align-items:center; gap:.5rem; letter-spacing:-.01em;
+}
+.logo-icon {
+  background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  font-family:'JetBrains Mono',monospace; font-size:1.1rem;
+}
+.logo-sub { font-size:.62rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+nav ul { display:flex; gap:.5rem; list-style:none; align-items:center; }
+nav a {
+  color:var(--muted); text-decoration:none; font-size:.84rem;
+  font-weight:600; display:flex; align-items:center; gap:.3rem;
+  padding:.38rem .75rem; border-radius:8px; transition:.2s;
+}
+nav a:hover { color:var(--text); background:var(--bg3); }
+.nav-right { display:flex; gap:.6rem; align-items:center; }
+.btn-primary {
+  background:var(--accent); color:#fff; border:none; padding:.42rem 1rem; border-radius:8px;
+  cursor:pointer; font-size:.82rem; font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:700; transition:.2s; letter-spacing:.02em;
+}
+.btn-primary:hover { background:var(--accent2); transform:translateY(-1px); }
+
+/* ── BACK BUTTON ── */
+.btn-back {
+  display:inline-flex; align-items:center; gap:.5rem;
+  background:var(--bg3); border:1px solid var(--border); color:var(--text);
+  padding:.45rem 1rem; border-radius:8px; cursor:pointer; font-size:.83rem;
+  font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; transition:.25s; text-decoration:none;
+}
+.btn-back:hover { border-color:var(--accent); color:var(--accent); transform:translateX(-3px); }
+
+/* ── MOBILE NAV ── */
+.nav-hamburger {
+  display:none; background:var(--bg3); border:1px solid var(--border);
+  color:var(--text); padding:.4rem .6rem; border-radius:6px; cursor:pointer; font-size:1.1rem;
+}
+@media (max-width:768px) {
+  nav ul { display:none; }
+  nav ul.open {
+    display:flex; flex-direction:column;
+    position:fixed; top:64px; left:0; right:0;
+    background:var(--bg2); border-bottom:1px solid var(--border);
+    padding:1rem 1.5rem; gap:.5rem; z-index:300;
+  }
+  nav ul.open li a { padding:.75rem .9rem; font-size:.95rem; border-radius:8px; }
+  .nav-hamburger { display:flex; align-items:center; }
+  .logo-sub { display:none; }
+  nav { padding:0 1rem; }
+}
+@media (max-width:480px) {
+  .hero { padding:3rem 1rem 1.5rem; }
+  .hero h1 { font-size:2.2rem; }
+  .stats-banner { gap:1.5rem; padding:1.2rem 1rem; }
+  .section-header { padding:1.5rem 1rem .6rem; }
+  .cards-grid { padding:0 1rem 1.5rem; }
+  .detail-header { padding:1.2rem 1rem; flex-direction:column; align-items:flex-start; gap:.8rem; }
+  .detail-body { padding:1rem; }
+  .viz-body { padding:1rem; }
+  .page-header { padding:1.5rem 1rem 1rem; }
+  .page-header h1 { font-size:1.6rem; }
+  .filter-tabs { padding:.8rem 1rem 0; }
+}
+
+/* ── PAGES ── */
+.page { display:none; position:relative; z-index:1; }
+.page.active { display:block; }
+
+/* ── HERO ── */
+.hero {
+  text-align:center; padding:6rem 2rem 3rem; position:relative;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; top:-50%; left:50%; transform:translateX(-50%);
+  width:800px; height:800px; border-radius:50%;
+  background:radial-gradient(circle, rgba(108,99,255,.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(108,99,255,.15); border:1px solid rgba(108,99,255,.4);
+  padding:.35rem 1.1rem; border-radius:20px; font-size:.73rem;
+  color:var(--accent2); font-weight:700; letter-spacing:.08em;
+  text-transform:uppercase; margin-bottom:1.8rem;
+}
+.hero h1 {
+  font-size:3.6rem; font-weight:900; margin-bottom:1rem;
+  line-height:1.08; letter-spacing:-.04em; color:var(--text);
+}
+.hero h1 span {
+  background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero p { color:var(--muted); font-size:1.05rem; max-width:520px; margin:0 auto 2rem; }
+.search-bar { max-width:520px; margin:0 auto; position:relative; }
+.search-bar input {
+  width:100%; background:var(--bg3); border:1.5px solid var(--border);
+  color:var(--text); padding:.95rem 1.2rem .95rem 3.2rem;
+  border-radius:12px; font-size:.92rem; font-family:'Plus Jakarta Sans',sans-serif;
+  outline:none; transition:.3s;
+}
+.search-bar input::placeholder { color:var(--muted); }
+.search-bar input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+.search-icon { position:absolute; left:1.2rem; top:50%; transform:translateY(-50%); color:var(--muted); font-size:1rem; }
+
+/* ── STATS BANNER ── */
+.stats-banner {
+  display:flex; justify-content:center; gap:3rem;
+  padding:2rem 2rem; flex-wrap:wrap;
+  background:var(--bg3); border-bottom:1px solid var(--border);
+}
+.stat-item { text-align:center; }
+.stat-num {
+  font-size:2.6rem; font-weight:900;
+  font-family:'JetBrains Mono',monospace;
+  background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.stat-label { font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; margin-top:.2rem; }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:2.5rem 2rem .8rem; max-width:1400px; margin:0 auto; width:100%;
+}
+.section-header h2 { font-size:1.35rem; font-weight:800; color:var(--text); letter-spacing:-.02em; }
+.section-header h2 span { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.view-all {
+  color:var(--accent); text-decoration:none; font-size:.83rem;
+  font-weight:700; letter-spacing:.04em;
+  border-bottom:2px solid var(--accent); padding-bottom:1px;
+}
+.view-all:hover { opacity:.7; }
+
+/* ── CARDS GRID ── */
+.cards-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1.2rem; padding:0 2rem 2rem;
+  max-width:1400px; margin:0 auto; width:100%;
+}
+.card {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:1.5rem; cursor:pointer; transition:.2s;
+  animation:cardIn .5s ease both; position:relative; overflow:hidden;
+}
+.card::before {
+  content:''; position:absolute; inset:0; border-radius:14px;
+  background:var(--grad); opacity:0; transition:.2s; pointer-events:none;
+}
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.card:hover { transform:translateY(-4px); box-shadow:0 12px 40px var(--shadow),0 0 0 1px var(--accent); border-color:var(--accent); }
+.card:hover::before { opacity:.04; }
+.card-icon { font-size:1.9rem; margin-bottom:.7rem; display:block; }
+.card h3 { font-size:1.05rem; font-weight:800; margin-bottom:.4rem; color:var(--text); letter-spacing:-.02em; }
+.card p { font-size:.8rem; color:var(--muted); line-height:1.6; margin-bottom:.9rem; }
+.tags { display:flex; flex-wrap:wrap; gap:.35rem; }
+.tag {
+  font-size:.65rem; font-weight:700; padding:.2rem .55rem; border-radius:5px;
+  letter-spacing:.04em; text-transform:uppercase;
+  background:var(--bg3); color:var(--muted); border:1px solid var(--border);
+}
+.tag.cat { background:rgba(108,99,255,.2); color:var(--accent2); border-color:rgba(108,99,255,.4); }
+
+/* ── PAGE HEADER ── */
+.page-header { padding:2rem 2rem 1.5rem; max-width:1400px; margin:0 auto; }
+.page-header h1 { font-size:2rem; font-weight:900; margin-top:.8rem; letter-spacing:-.03em; }
+.page-header h1 span { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.page-header p { color:var(--muted); margin-top:.4rem; font-size:.9rem; }
+
+/* ── FILTER TABS ── */
+.filter-tabs {
+  display:flex; gap:.5rem; flex-wrap:wrap;
+  padding:0 2rem 0; max-width:1400px; margin:0 auto;
+  border-bottom:1px solid var(--border);
+}
+.filter-tab {
+  padding:.5rem 1.1rem; border-radius:0; cursor:pointer; font-size:.82rem;
+  font-weight:700; transition:.2s; color:var(--muted);
+  border-bottom:3px solid transparent; margin-bottom:-1px;
+}
+.filter-tab:hover { color:var(--text); }
+.filter-tab.active { color:var(--accent2); border-bottom-color:var(--accent); }
+
+/* ── DETAIL PAGE ── */
+.detail-header {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:2rem 2rem; max-width:1100px; margin:0 auto;
+  flex-wrap:wrap; gap:1rem;
+}
+.detail-body { padding:0 2rem 3rem; max-width:1100px; margin:0 auto; }
+.detail-section { margin-bottom:2rem; }
+.detail-section h2 {
+  font-size:1rem; font-weight:800; margin-bottom:1rem;
+  text-transform:uppercase; letter-spacing:.06em;
+  background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  border-bottom:2px solid var(--border); padding-bottom:.5rem; display:inline-block;
+}
+.detail-section > p { color:var(--muted); line-height:1.8; font-size:.92rem; }
+.ss-panel { display:none !important; }
+.ss-steps { display:none !important; }
+
+/* ── CODE PANEL ── */
+.code-block-wrap {
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:14px; overflow:hidden; margin-top:1.2rem;
+}
+.code-block-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.6rem 1rem; background:var(--bg3); border-bottom:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--muted);
+}
+.code-block-header .lang-badge {
+  background:rgba(108,99,255,.2); color:var(--accent2);
+  padding:.15rem .55rem; border-radius:5px; font-size:.7rem; font-weight:700;
+}
+.copy-btn {
+  background:none; border:1px solid var(--border); color:var(--muted);
+  padding:.2rem .6rem; border-radius:5px; cursor:pointer; font-size:.72rem;
+  font-family:'Plus Jakarta Sans',sans-serif; transition:.2s;
+}
+.copy-btn:hover { border-color:var(--accent); color:var(--accent); }
+.code-block {
+  padding:1.2rem 1.4rem; overflow-x:auto;
+  font-family:'JetBrains Mono',monospace; font-size:.82rem; line-height:1.7;
+  color:#cdd6f4;
+}
+.kw { color:#cba6f7; } /* keyword */
+.fn { color:#89b4fa; } /* function */
+.cm { color:#6c7086; font-style:italic; } /* comment */
+.st { color:#a6e3a1; } /* string */
+.nm { color:#fab387; } /* number */
+.tp { color:#f38ba8; } /* type */
+
+/* ── VIZ PAGE ── */
+.viz-header { padding:2rem 2rem 1rem; max-width:1100px; margin:0 auto; }
+.viz-header h1 { font-size:1.6rem; font-weight:900; margin-top:.5rem; letter-spacing:-.03em; }
+.viz-header p { color:var(--muted); margin-top:.3rem; font-size:.85rem; }
+.viz-body { padding:0 2rem 3rem; max-width:1100px; margin:0 auto; }
+
+.input-panel {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:14px; padding:1.5rem; margin-bottom:1rem;
+}
+.input-panel h2 {
+  font-size:.88rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--accent2); margin-bottom:1rem; border-bottom:1px solid var(--border); padding-bottom:.5rem;
+}
+.input-panel label {
+  display:block; font-size:.78rem; color:var(--muted);
+  margin-bottom:.4rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em;
+}
+.input-panel input {
+  background:var(--bg3); border:1.5px solid var(--border); color:var(--text);
+  padding:.55rem .9rem; border-radius:8px; font-size:.88rem;
+  font-family:'JetBrains Mono',monospace; width:100%; max-width:220px; outline:none; transition:.2s;
+}
+.input-panel input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+.btn-row { display:flex; gap:.7rem; margin-top:1rem; flex-wrap:wrap; }
+.btn-viz {
+  background:var(--grad); color:#fff; border:none; padding:.65rem 1.5rem; border-radius:8px;
+  cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700;
+  font-size:.88rem; transition:.2s; letter-spacing:.02em;
+  box-shadow:0 4px 20px var(--glow);
+}
+.btn-viz:hover { transform:translateY(-1px); box-shadow:0 8px 30px var(--glow); }
+.btn-reset {
+  background:var(--bg3); color:var(--text); border:1px solid var(--border);
+  padding:.65rem 1.5rem; border-radius:8px; cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; font-size:.88rem; transition:.2s;
+}
+.btn-reset:hover { border-color:var(--accent); color:var(--accent); }
+.controls-bar {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:14px; padding:1rem 1.5rem;
+  display:flex; gap:1rem; align-items:center;
+  justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap;
+}
+.ctrl-btns { display:flex; gap:.5rem; }
+.btn-ctrl {
+  background:var(--bg3); border:1px solid var(--border); color:var(--text);
+  padding:.42rem .9rem; border-radius:7px; cursor:pointer; font-size:.82rem;
+  font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; transition:.2s;
+}
+.btn-ctrl:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+.speed-ctrl { display:flex; align-items:center; gap:.6rem; color:var(--muted); font-size:.83rem; }
+.speed-ctrl input { accent-color:var(--accent); cursor:pointer; }
+.stats-bar {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:10px; padding:.7rem 1.2rem;
+  display:flex; gap:1.5rem; font-size:.82rem;
+  font-family:'JetBrains Mono',monospace; flex-wrap:wrap; margin-bottom:1rem;
+}
+.stat { display:flex; align-items:center; gap:.4rem; }
+.stat .label { color:var(--muted); }
+.stat .val { color:var(--accent2); font-weight:700; }
+#vizDisplay { margin-top:1rem; }
+.viz-log {
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:8px; padding:.9rem 1rem; font-size:.82rem; color:var(--neon);
+  font-family:'JetBrains Mono',monospace; min-height:50px; margin-top:1rem;
+  transition:.3s; line-height:1.5; border-left:3px solid var(--accent);
+}
+
+/* ── LINKED LIST NODES ── */
+.ll-display { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; margin-top:.8rem; padding:.5rem 0; }
+.ll-node {
+  background:var(--bg3); border:1.5px solid var(--border);
+  border-radius:8px; padding:.5rem .85rem;
+  font-family:'JetBrains Mono',monospace; font-size:.85rem; font-weight:700;
+  color:var(--text); transition:.3s;
+}
+.ll-node.highlighted { background:var(--accent); border-color:var(--accent); color:#fff; transform:scale(1.12); box-shadow:0 0 20px var(--glow); }
+.ll-node.new-node { background:rgba(0,214,143,.15); border-color:var(--green); color:var(--green); }
+.ll-arrow { color:var(--accent); font-size:1.1rem; font-weight:700; }
+.ll-null { color:var(--muted); font-size:.8rem; font-family:'JetBrains Mono',monospace; }
+
+/* ── GRAPH VIZ ── */
+.graph-svg-wrap {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:14px; padding:1rem; overflow:auto;
+}
+
+/* ── FOOTER ── */
+.footer {
+  background:var(--bg2); border-top:1px solid var(--border);
+  text-align:center; padding:1.8rem; color:var(--muted);
+  font-size:.8rem; margin-top:3rem;
+}
+.footer span { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:700; }
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="logo">
+    <div class="logo-title">
+      <span class="logo-icon">&lt;/&gt;</span>
+      DSA Learning
+    </div>
+    <div class="logo-sub">Interactive Visualizer</div>
+  </div>
+  <ul id="navLinks">
+    <li><a href="#" onclick="showPage('home');closeNav()">🏠 Home</a></li>
+    <li><a href="#" onclick="showPage('algorithms');closeNav()">⬡ Algorithms</a></li>
+    <li><a href="#" onclick="showPage('datastructures');closeNav()">🌿 Data Structures</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-hamburger" onclick="toggleNav()">☰</button>
+  </div>
+</nav>
+
+
+<!-- ══ HOME PAGE ══ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-badge">✦ Interactive DSA Visualizer</div>
+    <h1>Learn <span>DSA</span> Visually</h1>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search algorithms and data structures…" id="globalSearch" oninput="filterCards()">
+    </div>
+  </div>
+  <div class="stats-banner">
+    <div class="stat-item">
+      <div class="stat-num" id="algoCount">-</div>
+      <div class="stat-label">Algorithms</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="dsCount">-</div>
+      <div class="stat-label">Data Structures</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Visualizations</div>
+    </div>
+  </div>
+  <div class="section-header">
+    <h2>⬡ <span>Algorithms</span></h2>
+    <a href="#" class="view-all" onclick="showPage('algorithms')">View All →</a>
+  </div>
+  <div class="cards-grid" id="homeAlgoCards"></div>
+  <div class="section-header">
+    <h2>🌿 <span>Data Structures</span></h2>
+    <a href="#" class="view-all" onclick="showPage('datastructures')">View All →</a>
+  </div>
+  <div class="cards-grid" id="homeDSCards"></div>
+
+</div>
+
+<!-- ══ ALGORITHMS PAGE ══ -->
+<div id="page-algorithms" class="page">
+  <div class="page-header">
+    <button class="btn-back" onclick="goBack()">← Back</button>
+    <h1>⬡ <span>Algorithms</span></h1>
+    <p>Sorting, Searching, and Graph algorithms with interactive step-by-step visualizations</p>
+  </div>
+  <div class="filter-tabs">
+    <div class="filter-tab active" onclick="filterAlgo('all',this)">All</div>
+    <div class="filter-tab" onclick="filterAlgo('Sorting',this)">🔀 Sorting</div>
+    <div class="filter-tab" onclick="filterAlgo('Searching',this)">🔍 Searching</div>
+    <div class="filter-tab" onclick="filterAlgo('Graph',this)">🕸️ Graph</div>
+  </div>
+  <div class="cards-grid" id="algoCards" style="margin-top:1.2rem;"></div>
+</div>
+
+<!-- ══ DATA STRUCTURES PAGE ══ -->
+<div id="page-datastructures" class="page">
+  <div class="page-header">
+    <button class="btn-back" onclick="goBack()">← Back</button>
+    <h1>🌿 <span>Data Structures</span></h1>
+    <p>Stack, Queue, Linked List, BST, and Graph with interactive visualizations and code</p>
+  </div>
+  <div class="filter-tabs">
+    <div class="filter-tab active" onclick="filterDS('all',this)">All</div>
+    <div class="filter-tab" onclick="filterDS('Stack',this)">📚 Stack</div>
+    <div class="filter-tab" onclick="filterDS('Queue',this)">📦 Queue</div>
+    <div class="filter-tab" onclick="filterDS('Linked List',this)">🔗 Linked List</div>
+    <div class="filter-tab" onclick="filterDS('BST',this)">🌲 BST</div>
+    <div class="filter-tab" onclick="filterDS('Graph',this)">🕸️ Graph</div>
+  </div>
+  <div class="cards-grid" id="dsCards" style="margin-top:1.2rem;"></div>
+</div>
+
+<!-- ══ DETAIL PAGE ══ -->
+<div id="page-detail" class="page">
+  <div class="detail-header">
+    <div style="display:flex;flex-direction:column;gap:.5rem;">
+      <button class="btn-back" onclick="goBack()">← Back</button>
+      <h1 id="detailTitle" style="font-size:1.8rem;font-weight:900;letter-spacing:-.03em;margin-top:.3rem;"></h1>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;" id="detailTags"></div>
+    </div>
+    <button class="btn-primary" onclick="showViz(currentItem)" style="white-space:nowrap;margin-top:2.2rem;">▶ Visualize</button>
+  </div>
+  <div class="detail-body">
+    <div class="detail-section">
+      <h2>💻 Code Implementation</h2>
+      <div id="detailCode"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VISUALIZATION PAGE ══ -->
+<div id="page-viz" class="page">
+  <div class="viz-header">
+    <button class="btn-back" onclick="goBackFromViz()" style="margin-bottom:1rem;">← Back to Detail</button>
+    <h1 id="vizTitle">Visualization</h1>
+    <p>Watch how the algorithm works step by step with interactive animations</p>
+  </div>
+  <div class="viz-body">
+    <div class="input-panel" id="vizInputPanel"></div>
+    <div class="controls-bar">
+      <div class="ctrl-btns">
+        <button class="btn-ctrl" onclick="vizPause()">⏸ Pause</button>
+        <button class="btn-ctrl" onclick="vizStep()">⏭ Step</button>
+        <button class="btn-ctrl" onclick="vizPlay()">▶ Play</button>
+      </div>
+      <div class="speed-ctrl">
+        Speed: <input type="range" min="1" max="10" value="5" id="speedSlider">
+        <span id="speedVal">5</span>x
+      </div>
+    </div>
+    <div class="stats-bar" id="statsBar">
+      <div class="stat"><span class="label">Step:</span><span class="val" id="statStep">-</span></div>
+      <div class="stat"><span class="label">Comparisons:</span><span class="val" id="statComp">0</span></div>
+      <div class="stat"><span class="label">Swaps:</span><span class="val" id="statSwap">0</span></div>
+    </div>
+    <div id="vizDisplay"></div>
+  </div>
+</div>
+
+<!-- ══ SCRIPTS ══ -->
+<script>
+/* ── PAGE ROUTING ── */
+let pageHistory=[], currentItem=null;
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById('page-'+id);
+  if(target){target.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});pageHistory.push(id);}
+  if(id==='algorithms')renderAlgoCards();
+  if(id==='datastructures')renderDSCards();
+}
+function goBack(){pageHistory.pop();const prev=pageHistory[pageHistory.length-1]||'home';pageHistory.pop();showPage(prev);}
+function goBackFromViz(){pageHistory.pop();showPage('detail');}
+function toggleNav(){document.getElementById('navLinks').classList.toggle('open');}
+function closeNav(){document.getElementById('navLinks').classList.remove('open');}
+
+/* ══ CODE SNIPPETS ══ */
+const codeSnippets = {
+  // STACK
+  'stack-push': `<span class="kw">class</span> <span class="tp">Stack</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.items = []; }
+
+  <span class="fn">push</span>(element) {
+    <span class="kw">this</span>.items.push(element);
+    <span class="cm">// O(1) — add to top</span>
+  }
+
+  <span class="fn">peek</span>() { <span class="kw">return</span> <span class="kw">this</span>.items[<span class="kw">this</span>.items.length - <span class="nm">1</span>]; }
+  <span class="fn">isEmpty</span>() { <span class="kw">return</span> <span class="kw">this</span>.items.length === <span class="nm">0</span>; }
+  <span class="fn">size</span>() { <span class="kw">return</span> <span class="kw">this</span>.items.length; }
+}
+
+<span class="kw">const</span> s = <span class="kw">new</span> <span class="tp">Stack</span>();
+s.<span class="fn">push</span>(<span class="nm">10</span>);   <span class="cm">// Stack: [10]</span>
+s.<span class="fn">push</span>(<span class="nm">20</span>);   <span class="cm">// Stack: [10, 20]</span>
+s.<span class="fn">push</span>(<span class="nm">30</span>);   <span class="cm">// Stack: [10, 20, 30]</span>`,
+
+  'stack-pop': `<span class="kw">class</span> <span class="tp">Stack</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.items = []; }
+
+  <span class="fn">pop</span>() {
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="fn">isEmpty</span>()) <span class="kw">return</span> <span class="st">"Underflow!"</span>;
+    <span class="kw">return</span> <span class="kw">this</span>.items.pop();
+    <span class="cm">// O(1) — remove from top</span>
+  }
+
+  <span class="fn">isEmpty</span>() { <span class="kw">return</span> <span class="kw">this</span>.items.length === <span class="nm">0</span>; }
+  <span class="fn">push</span>(e) { <span class="kw">this</span>.items.push(e); }
+}
+
+<span class="kw">const</span> s = <span class="kw">new</span> <span class="tp">Stack</span>();
+s.<span class="fn">push</span>(<span class="nm">10</span>); s.<span class="fn">push</span>(<span class="nm">20</span>); s.<span class="fn">push</span>(<span class="nm">30</span>);
+console.<span class="fn">log</span>(s.<span class="fn">pop</span>()); <span class="cm">// 30 — LIFO</span>
+console.<span class="fn">log</span>(s.<span class="fn">pop</span>()); <span class="cm">// 20</span>`,
+
+  'stack-peek': `<span class="kw">class</span> <span class="tp">Stack</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.items = []; }
+
+  <span class="fn">peek</span>() {
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="fn">isEmpty</span>()) <span class="kw">return</span> <span class="st">"Stack is empty"</span>;
+    <span class="kw">return</span> <span class="kw">this</span>.items[<span class="kw">this</span>.items.length - <span class="nm">1</span>];
+    <span class="cm">// O(1) — view top without removing</span>
+  }
+
+  <span class="fn">isEmpty</span>() { <span class="kw">return</span> <span class="kw">this</span>.items.length === <span class="nm">0</span>; }
+  <span class="fn">push</span>(e) { <span class="kw">this</span>.items.push(e); }
+}
+
+<span class="kw">const</span> s = <span class="kw">new</span> <span class="tp">Stack</span>();
+s.<span class="fn">push</span>(<span class="nm">10</span>); s.<span class="fn">push</span>(<span class="nm">20</span>);
+console.<span class="fn">log</span>(s.<span class="fn">peek</span>()); <span class="cm">// 20 — stack unchanged</span>`,
+
+  // QUEUE
+  'queue-enq': `<span class="kw">class</span> <span class="tp">Queue</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.items = []; }
+
+  <span class="fn">enqueue</span>(element) {
+    <span class="kw">this</span>.items.push(element);
+    <span class="cm">// O(1) — add to rear (FIFO)</span>
+  }
+
+  <span class="fn">front</span>() { <span class="kw">return</span> <span class="kw">this</span>.items[<span class="nm">0</span>]; }
+  <span class="fn">size</span>() { <span class="kw">return</span> <span class="kw">this</span>.items.length; }
+}
+
+<span class="kw">const</span> q = <span class="kw">new</span> <span class="tp">Queue</span>();
+q.<span class="fn">enqueue</span>(<span class="nm">10</span>); <span class="cm">// Queue: [10]</span>
+q.<span class="fn">enqueue</span>(<span class="nm">20</span>); <span class="cm">// Queue: [10, 20]</span>
+q.<span class="fn">enqueue</span>(<span class="nm">30</span>); <span class="cm">// Queue: [10, 20, 30]</span>`,
+
+  'queue-deq': `<span class="kw">class</span> <span class="tp">Queue</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.items = []; }
+
+  <span class="fn">dequeue</span>() {
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="fn">isEmpty</span>()) <span class="kw">return</span> <span class="st">"Underflow!"</span>;
+    <span class="kw">return</span> <span class="kw">this</span>.items.shift();
+    <span class="cm">// O(1) — remove from front (FIFO)</span>
+  }
+
+  <span class="fn">isEmpty</span>() { <span class="kw">return</span> <span class="kw">this</span>.items.length === <span class="nm">0</span>; }
+  <span class="fn">enqueue</span>(e) { <span class="kw">this</span>.items.push(e); }
+}
+
+<span class="kw">const</span> q = <span class="kw">new</span> <span class="tp">Queue</span>();
+q.<span class="fn">enqueue</span>(<span class="nm">10</span>); q.<span class="fn">enqueue</span>(<span class="nm">20</span>);
+console.<span class="fn">log</span>(q.<span class="fn">dequeue</span>()); <span class="cm">// 10 — first in, first out</span>`,
+
+  'queue-peek': `<span class="kw">class</span> <span class="tp">Queue</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.items = []; }
+
+  <span class="fn">front</span>() {
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="fn">isEmpty</span>()) <span class="kw">return</span> <span class="st">"Queue is empty"</span>;
+    <span class="kw">return</span> <span class="kw">this</span>.items[<span class="nm">0</span>];
+    <span class="cm">// O(1) — peek front without removal</span>
+  }
+
+  <span class="fn">isEmpty</span>() { <span class="kw">return</span> <span class="kw">this</span>.items.length === <span class="nm">0</span>; }
+  <span class="fn">enqueue</span>(e) { <span class="kw">this</span>.items.push(e); }
+}
+
+<span class="kw">const</span> q = <span class="kw">new</span> <span class="tp">Queue</span>();
+q.<span class="fn">enqueue</span>(<span class="nm">10</span>); q.<span class="fn">enqueue</span>(<span class="nm">20</span>);
+console.<span class="fn">log</span>(q.<span class="fn">front</span>()); <span class="cm">// 10 — unchanged</span>`,
+
+  // LINKED LIST
+  'll-insert-start': `<span class="kw">class</span> <span class="tp">Node</span> {
+  <span class="kw">constructor</span>(val) { <span class="kw">this</span>.val=val; <span class="kw">this</span>.next=<span class="kw">null</span>; }
+}
+<span class="kw">class</span> <span class="tp">LinkedList</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.head=<span class="kw">null</span>; }
+
+  <span class="fn">insertHead</span>(val) {
+    <span class="kw">const</span> node = <span class="kw">new</span> <span class="tp">Node</span>(val);
+    node.next = <span class="kw">this</span>.head;
+    <span class="kw">this</span>.head = node;
+    <span class="cm">// O(1) — no traversal needed</span>
+  }
+}
+
+<span class="kw">const</span> ll = <span class="kw">new</span> <span class="tp">LinkedList</span>();
+ll.<span class="fn">insertHead</span>(<span class="nm">30</span>); <span class="cm">// 30 → null</span>
+ll.<span class="fn">insertHead</span>(<span class="nm">20</span>); <span class="cm">// 20 → 30 → null</span>
+ll.<span class="fn">insertHead</span>(<span class="nm">10</span>); <span class="cm">// 10 → 20 → 30 → null</span>`,
+
+  'll-insert-end': `<span class="kw">class</span> <span class="tp">LinkedList</span> {
+  <span class="kw">constructor</span>() { <span class="kw">this</span>.head=<span class="kw">null</span>; }
+
+  <span class="fn">insertTail</span>(val) {
+    <span class="kw">const</span> node = <span class="kw">new</span> <span class="tp">Node</span>(val);
+    <span class="kw">if</span> (!<span class="kw">this</span>.head) { <span class="kw">this</span>.head=node; <span class="kw">return</span>; }
+    <span class="kw">let</span> cur = <span class="kw">this</span>.head;
+    <span class="kw">while</span> (cur.next) cur = cur.next; <span class="cm">// traverse to end</span>
+    cur.next = node;
+    <span class="cm">// O(n) — must reach tail</span>
+  }
+}`,
+
+  'll-insert-pos': `<span class="kw">class</span> <span class="tp">LinkedList</span> {
+  <span class="fn">insertAtIndex</span>(val, idx) {
+    <span class="kw">if</span> (idx === <span class="nm">0</span>) { <span class="kw">this</span>.<span class="fn">insertHead</span>(val); <span class="kw">return</span>; }
+    <span class="kw">const</span> node = <span class="kw">new</span> <span class="tp">Node</span>(val);
+    <span class="kw">let</span> cur = <span class="kw">this</span>.head, i = <span class="nm">0</span>;
+    <span class="kw">while</span> (cur && i < idx - <span class="nm">1</span>) { cur=cur.next; i++; }
+    <span class="kw">if</span> (!cur) <span class="kw">return</span>; <span class="cm">// out of bounds</span>
+    node.next = cur.next;
+    cur.next = node;
+    <span class="cm">// O(n) — traverse to position</span>
+  }
+}`,
+
+  'll-delete': `<span class="kw">class</span> <span class="tp">LinkedList</span> {
+  <span class="fn">deleteHead</span>() {
+    <span class="kw">if</span> (!<span class="kw">this</span>.head) <span class="kw">return</span>; <span class="cm">// empty</span>
+    <span class="kw">this</span>.head = <span class="kw">this</span>.head.next; <span class="cm">// O(1)</span>
+  }
+
+  <span class="fn">deleteTail</span>() {
+    <span class="kw">if</span> (!<span class="kw">this</span>.head) <span class="kw">return</span>;
+    <span class="kw">if</span> (!<span class="kw">this</span>.head.next) { <span class="kw">this</span>.head=<span class="kw">null</span>; <span class="kw">return</span>; }
+    <span class="kw">let</span> cur = <span class="kw">this</span>.head;
+    <span class="kw">while</span> (cur.next.next) cur=cur.next;
+    cur.next = <span class="kw">null</span>; <span class="cm">// O(n)</span>
+  }
+
+  <span class="fn">deleteAtIndex</span>(idx) {
+    <span class="kw">if</span> (idx === <span class="nm">0</span>) { <span class="kw">this</span>.<span class="fn">deleteHead</span>(); <span class="kw">return</span>; }
+    <span class="kw">let</span> cur=<span class="kw">this</span>.head, i=<span class="nm">0</span>;
+    <span class="kw">while</span> (cur.next && i < idx-<span class="nm">1</span>) { cur=cur.next; i++; }
+    <span class="kw">if</span> (cur.next) cur.next = cur.next.next; <span class="cm">// O(n)</span>
+  }
+}`,
+
+  // BST
+  'bst-insert': `<span class="kw">class</span> <span class="tp">BSTNode</span> {
+  <span class="kw">constructor</span>(val) { <span class="kw">this</span>.val=val; <span class="kw">this</span>.left=<span class="kw">this</span>.right=<span class="kw">null</span>; }
+}
+
+<span class="kw">function</span> <span class="fn">insert</span>(root, val) {
+  <span class="kw">if</span> (!root) <span class="kw">return new</span> <span class="tp">BSTNode</span>(val);
+  <span class="kw">if</span> (val < root.val) root.left = <span class="fn">insert</span>(root.left, val);
+  <span class="kw">else if</span> (val > root.val) root.right = <span class="fn">insert</span>(root.right, val);
+  <span class="kw">return</span> root; <span class="cm">// O(log n) avg, O(n) worst</span>
+}`,
+
+  'bst-inorder': `<span class="kw">function</span> <span class="fn">inorder</span>(root, result=[]) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span> result;
+  <span class="fn">inorder</span>(root.left, result);   <span class="cm">// Left</span>
+  result.push(root.val);          <span class="cm">// Root</span>
+  <span class="fn">inorder</span>(root.right, result);  <span class="cm">// Right</span>
+  <span class="kw">return</span> result;
+  <span class="cm">// Produces sorted ascending output for BST!</span>
+}`,
+
+  'bst-preorder': `<span class="kw">function</span> <span class="fn">preorder</span>(root, result=[]) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span> result;
+  result.push(root.val);           <span class="cm">// Root first</span>
+  <span class="fn">preorder</span>(root.left, result);   <span class="cm">// Left</span>
+  <span class="fn">preorder</span>(root.right, result);  <span class="cm">// Right</span>
+  <span class="kw">return</span> result;
+  <span class="cm">// Used for tree serialization / copying</span>
+}`,
+
+  'bst-postorder': `<span class="kw">function</span> <span class="fn">postorder</span>(root, result=[]) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span> result;
+  <span class="fn">postorder</span>(root.left, result);  <span class="cm">// Left</span>
+  <span class="fn">postorder</span>(root.right, result); <span class="cm">// Right</span>
+  result.push(root.val);           <span class="cm">// Root last</span>
+  <span class="kw">return</span> result;
+  <span class="cm">// Safe deletion order: children before parents</span>
+}`,
+
+  'bst-delete': `<span class="kw">function</span> <span class="fn">deleteNode</span>(root, val) {
+  <span class="kw">if</span> (!root) <span class="kw">return null</span>;
+  <span class="kw">if</span> (val < root.val) root.left = <span class="fn">deleteNode</span>(root.left, val);
+  <span class="kw">else if</span> (val > root.val) root.right = <span class="fn">deleteNode</span>(root.right, val);
+  <span class="kw">else</span> {
+    <span class="cm">// Case 1: leaf or single child</span>
+    <span class="kw">if</span> (!root.left) <span class="kw">return</span> root.right;
+    <span class="kw">if</span> (!root.right) <span class="kw">return</span> root.left;
+    <span class="cm">// Case 2: two children → inorder successor</span>
+    <span class="kw">let</span> min = root.right;
+    <span class="kw">while</span> (min.left) min=min.left;
+    root.val = min.val;
+    root.right = <span class="fn">deleteNode</span>(root.right, min.val);
+  }
+  <span class="kw">return</span> root;
+}`,
+
+  'bst-search': `<span class="kw">function</span> <span class="fn">search</span>(root, val) {
+  <span class="kw">if</span> (!root) <span class="kw">return false</span>;           <span class="cm">// not found</span>
+  <span class="kw">if</span> (root.val === val) <span class="kw">return true</span>; <span class="cm">// found!</span>
+  <span class="kw">if</span> (val < root.val)
+    <span class="kw">return</span> <span class="fn">search</span>(root.left, val);  <span class="cm">// go left</span>
+  <span class="kw">return</span> <span class="fn">search</span>(root.right, val);   <span class="cm">// go right</span>
+  <span class="cm">// O(log n) avg — O(n) worst case</span>
+}`,
+
+  // GRAPH
+  'graph-bfs': `<span class="kw">function</span> <span class="fn">bfs</span>(graph, start) {
+  <span class="kw">const</span> visited = <span class="kw">new</span> <span class="tp">Set</span>();
+  <span class="kw">const</span> queue = [start];
+  <span class="kw">const</span> result = [];
+  visited.<span class="fn">add</span>(start);
+
+  <span class="kw">while</span> (queue.length) {
+    <span class="kw">const</span> node = queue.<span class="fn">shift</span>(); <span class="cm">// dequeue front</span>
+    result.<span class="fn">push</span>(node);
+
+    <span class="kw">for</span> (<span class="kw">const</span> neighbor <span class="kw">of</span> (graph[node] || [])) {
+      <span class="kw">if</span> (!visited.<span class="fn">has</span>(neighbor)) {
+        visited.<span class="fn">add</span>(neighbor);
+        queue.<span class="fn">push</span>(neighbor); <span class="cm">// enqueue</span>
+      }
+    }
+  }
+  <span class="kw">return</span> result; <span class="cm">// O(V + E)</span>
+}`,
+
+  'graph-dfs': `<span class="kw">function</span> <span class="fn">dfs</span>(graph, start, visited=<span class="kw">new</span> <span class="tp">Set</span>(), result=[]) {
+  visited.<span class="fn">add</span>(start);
+  result.<span class="fn">push</span>(start);
+  <span class="cm">// Visit all unvisited neighbors recursively</span>
+  <span class="kw">for</span> (<span class="kw">const</span> neighbor <span class="kw">of</span> (graph[start] || [])) {
+    <span class="kw">if</span> (!visited.<span class="fn">has</span>(neighbor)) {
+      <span class="fn">dfs</span>(graph, neighbor, visited, result);
+    }
+  }
+  <span class="kw">return</span> result; <span class="cm">// O(V + E)</span>
+}
+
+<span class="cm">// Iterative DFS with explicit stack:</span>
+<span class="kw">function</span> <span class="fn">dfsIterative</span>(graph, start) {
+  <span class="kw">const</span> visited=<span class="kw">new</span> <span class="tp">Set</span>(), stack=[start], result=[];
+  <span class="kw">while</span>(stack.length){
+    <span class="kw">const</span> node=stack.<span class="fn">pop</span>();
+    <span class="kw">if</span>(!visited.<span class="fn">has</span>(node)){
+      visited.<span class="fn">add</span>(node); result.<span class="fn">push</span>(node);
+      <span class="kw">for</span>(<span class="kw">const</span> n <span class="kw">of</span> (graph[node]||[]).slice().<span class="fn">reverse</span>()) stack.<span class="fn">push</span>(n);
+    }
+  }
+  <span class="kw">return</span> result;
+}`,
+
+  // SORTING
+  'bubble': `<span class="kw">function</span> <span class="fn">bubbleSort</span>(arr) {
+  <span class="kw">const</span> n = arr.length;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nm">0</span>; i < n - <span class="nm">1</span>; i++) {
+    <span class="kw">let</span> swapped = <span class="kw">false</span>;
+    <span class="kw">for</span> (<span class="kw">let</span> j = <span class="nm">0</span>; j < n - i - <span class="nm">1</span>; j++) {
+      <span class="kw">if</span> (arr[j] > arr[j + <span class="nm">1</span>]) {
+        [arr[j], arr[j+<span class="nm">1</span>]] = [arr[j+<span class="nm">1</span>], arr[j]]; <span class="cm">// swap</span>
+        swapped = <span class="kw">true</span>;
+      }
+    }
+    <span class="kw">if</span> (!swapped) <span class="kw">break</span>; <span class="cm">// already sorted</span>
+  }
+  <span class="kw">return</span> arr; <span class="cm">// O(n²) worst, O(n) best</span>
+}`,
+
+  'selection': `<span class="kw">function</span> <span class="fn">selectionSort</span>(arr) {
+  <span class="kw">const</span> n = arr.length;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nm">0</span>; i < n - <span class="nm">1</span>; i++) {
+    <span class="kw">let</span> minIdx = i;
+    <span class="kw">for</span> (<span class="kw">let</span> j = i + <span class="nm">1</span>; j < n; j++) {
+      <span class="kw">if</span> (arr[j] < arr[minIdx]) minIdx = j;
+    }
+    <span class="kw">if</span> (minIdx !== i) {
+      [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]]; <span class="cm">// swap min to front</span>
+    }
+  }
+  <span class="kw">return</span> arr; <span class="cm">// O(n²) always — at most n-1 swaps</span>
+}`,
+
+  'insertion': `<span class="kw">function</span> <span class="fn">insertionSort</span>(arr) {
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nm">1</span>; i < arr.length; i++) {
+    <span class="kw">const</span> key = arr[i];
+    <span class="kw">let</span> j = i - <span class="nm">1</span>;
+    <span class="kw">while</span> (j >= <span class="nm">0</span> && arr[j] > key) {
+      arr[j + <span class="nm">1</span>] = arr[j]; <span class="cm">// shift right</span>
+      j--;
+    }
+    arr[j + <span class="nm">1</span>] = key; <span class="cm">// insert in correct position</span>
+  }
+  <span class="kw">return</span> arr; <span class="cm">// O(n²) worst, O(n) best (nearly sorted)</span>
+}`,
+
+  'bt-bfs': `<span class="kw">function</span> <span class="fn">bfsTree</span>(root) {
+  <span class="kw">if</span> (!root) <span class="kw">return</span> [];
+  <span class="kw">const</span> queue=[root], result=[];
+  <span class="kw">while</span>(queue.length){
+    <span class="kw">const</span> node=queue.<span class="fn">shift</span>();
+    result.<span class="fn">push</span>(node.val);
+    <span class="kw">if</span>(node.left) queue.<span class="fn">push</span>(node.left);
+    <span class="kw">if</span>(node.right) queue.<span class="fn">push</span>(node.right);
+  }
+  <span class="kw">return</span> result; <span class="cm">// Level-order — O(n)</span>
+}`,
+
+  'linear': `<span class="kw">function</span> <span class="fn">linearSearch</span>(arr, target) {
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="nm">0</span>; i < arr.length; i++) {
+    <span class="kw">if</span> (arr[i] === target) <span class="kw">return</span> i; <span class="cm">// found at index i</span>
+  }
+  <span class="kw">return</span> -<span class="nm">1</span>; <span class="cm">// not found — O(n)</span>
+}`,
+
+  'binary': `<span class="kw">function</span> <span class="fn">binarySearch</span>(arr, target) {
+  <span class="kw">let</span> lo=<span class="nm">0</span>, hi=arr.length-<span class="nm">1</span>;
+  <span class="kw">while</span> (lo <= hi) {
+    <span class="kw">const</span> mid = Math.<span class="fn">floor</span>((lo+hi)/<span class="nm">2</span>);
+    <span class="kw">if</span> (arr[mid]===target) <span class="kw">return</span> mid; <span class="cm">// found!</span>
+    <span class="kw">else if</span> (arr[mid]<target) lo=mid+<span class="nm">1</span>; <span class="cm">// go right</span>
+    <span class="kw">else</span> hi=mid-<span class="nm">1</span>;                     <span class="cm">// go left</span>
+  }
+  <span class="kw">return</span> -<span class="nm">1</span>; <span class="cm">// not found — O(log n)</span>
+}`
+};
+
+function makeCodeBlock(id) {
+  const code = codeSnippets[id];
+  if (!code) return '';
+  return `<div class="code-block-wrap">
+    <div class="code-block-header">
+      <span><span class="lang-badge">JavaScript</span> &nbsp; ${id}</span>
+      <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+    </div>
+    <pre class="code-block">${code}</pre>
+  </div>`;
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block-wrap').querySelector('.code-block');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{btn.textContent='✅ Copied!';setTimeout(()=>btn.textContent='📋 Copy',2000);});
+}
+
+/* ══ ALGORITHMS DATA ══ */
+const algorithms = [
+  {
+    id:'bubble', icon:'🫧', name:'Bubble Sort', category:'Sorting',
+    tags:['O(n²)','Stable','In-Place'],
+    desc:'Bubble Sort repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order. The pass through the list is repeated until the list is sorted.',
+    pros:['Simple to understand and implement','Stable sort','Detects already-sorted arrays in O(n)'],
+    cons:['Very slow for large datasets — O(n²)','Not practical for production','Many unnecessary comparisons'],
+    examples:[{title:'Educational purposes',desc:'Commonly taught as the first sorting algorithm because of its intuitive swap logic.'},{title:'Small arrays',desc:'Usable for tiny datasets where simplicity matters.'}],
+    vizType:'sort'
+  },
+  {
+    id:'selection', icon:'🎯', name:'Selection Sort', category:'Sorting',
+    tags:['O(n²)','Unstable','In-Place'],
+    desc:'Selection Sort finds the minimum element from the unsorted part and places it at the beginning. It maintains a sorted and an unsorted subarray, shrinking the unsorted region one element at a time.',
+    pros:['Very few swaps — at most n-1','Simple implementation','Memory-efficient O(1) space'],
+    cons:['Always O(n²) even for sorted arrays','Unstable sort','Not adaptive'],
+    examples:[{title:'Minimizing writes',desc:'Useful when write cost to memory is high, since it makes only n-1 swaps.'},{title:'Small datasets',desc:'Works well for small arrays where simplicity beats performance.'}],
+    vizType:'sort'
+  },
+  {
+    id:'insertion', icon:'🃏', name:'Insertion Sort', category:'Sorting',
+    tags:['O(n²)','Stable','Adaptive'],
+    desc:'Insertion Sort builds the final sorted array one item at a time. It picks each element and inserts it into its correct position among the already-sorted elements.',
+    pros:['Efficient for small or nearly-sorted arrays','Stable and adaptive','Online: sorts data as it receives it'],
+    cons:['O(n²) for large reverse-sorted arrays','Many shifts can be costly','Not suitable for large datasets'],
+    examples:[{title:'Online sorting',desc:'Used when data arrives in real-time and needs to be inserted in sorted order.'},{title:'Hybrid algorithms',desc:'Used by Timsort and Introsort for small sub-arrays.'}],
+    vizType:'sort'
+  },
+  {
+    id:'linear', icon:'🔎', name:'Linear Search', category:'Searching',
+    tags:['O(n)','Simple','No Sorting Required'],
+    desc:'Linear Search scans each element sequentially until the target is found or the end of the list is reached. Works on both sorted and unsorted arrays.',
+    pros:['Works on unsorted arrays','Simple to implement','No preprocessing needed'],
+    cons:['Slow for large datasets','Inefficient when target is near the end','Not scalable'],
+    examples:[{title:'Small datasets',desc:'When the list is short and sorting overhead is not worth it.'},{title:'Unsorted data',desc:'When data cannot be sorted.'}],
+    vizType:'search'
+  },
+  {
+    id:'binary', icon:'📐', name:'Binary Search', category:'Searching',
+    tags:['O(log n)','Sorted Array','Divide & Conquer'],
+    desc:'Binary Search works on sorted arrays by repeatedly dividing the search interval in half. It compares the target to the middle element, then narrows down to left or right half.',
+    pros:['Very fast — O(log n)','Ideal for large sorted datasets','Low memory usage O(1)'],
+    cons:['Requires sorted array','Not suitable for linked lists','Less efficient for small arrays'],
+    examples:[{title:'Dictionary lookup',desc:'Open the middle, then narrow left or right.'},{title:'Database indexes',desc:'B-Trees and sorted indexes use binary search principles.'}],
+    vizType:'search'
+  },
+  {
+    id:'graph-bfs', icon:'🕸️', name:'Graph — BFS', category:'Graph',
+    tags:['O(V+E)','Level-Order','Queue-based'],
+    desc:'Breadth-First Search explores a graph level by level, visiting all neighbors of a node before moving deeper. It uses a queue to track the next node to visit. BFS finds the shortest path in unweighted graphs.',
+    pros:['Finds shortest path in unweighted graphs','Visits nodes in level order','Guaranteed to find solution if it exists'],
+    cons:['Requires O(V) queue space','Can be slow in dense graphs','Not suitable for weighted shortest paths'],
+    examples:[{title:'Shortest path',desc:'Finding the shortest route between two cities in an unweighted road map.'},{title:'Social networks',desc:'Finding friends within N connections.'}],
+    vizType:'graph-bfs'
+  },
+  {
+    id:'graph-dfs', icon:'🔮', name:'Graph — DFS', category:'Graph',
+    tags:['O(V+E)','Depth-First','Stack/Recursion'],
+    desc:'Depth-First Search explores as far as possible along each branch before backtracking. It uses a stack (or recursion) and visits each node exactly once. DFS is useful for cycle detection, topological sort, and maze solving.',
+    pros:['Low memory usage — O(h) stack space','Great for cycle detection','Used in topological sorting'],
+    cons:['Does not find shortest path','Can get stuck in deep branches','Recursive version risks stack overflow'],
+    examples:[{title:'Maze solving',desc:'DFS explores one path fully before backtracking to find a way out.'},{title:'Topological sort',desc:'DFS on a DAG produces topological ordering.'}],
+    vizType:'graph-dfs'
+  }
+];
+
+/* ══ DATA STRUCTURES DATA ══ */
+const dataStructures = [
+  // STACK
+  {
+    id:'stack-push', icon:'📚', name:'Stack — Push', category:'Stack',
+    tags:['O(1)','LIFO','Top Insert'],
+    desc:'Push adds an element to the top of the stack following the LIFO (Last In, First Out) principle. The most recently pushed element is always the next to be removed.',
+    pros:['O(1) constant time','Simple pointer update','No traversal needed'],
+    cons:['Fixed-size arrays can overflow','No random access','Only top is accessible'],
+    examples:[{title:'Function call stack',desc:'When a function is called, its frame is pushed onto the call stack.'},{title:'Undo operations',desc:'Each action is pushed; undo pops the last action.'}],
+    vizType:'stack'
+  },
+  {
+    id:'stack-pop', icon:'📚', name:'Stack — Pop', category:'Stack',
+    tags:['O(1)','LIFO','Top Remove'],
+    desc:'Pop removes and returns the top element of the stack. If the stack is empty, it results in underflow. It follows LIFO — the last element pushed is the first to be popped.',
+    pros:['O(1) constant time','Simple operation','Natural LIFO ordering'],
+    cons:['Underflow if stack is empty','No random access','Destructive — removes element'],
+    examples:[{title:'Browser back button',desc:'Pages are popped from history stack when you press back.'},{title:'Expression evaluation',desc:'Operators and operands are popped during evaluation.'}],
+    vizType:'stack'
+  },
+  {
+    id:'stack-peek', icon:'📚', name:'Stack — Peek', category:'Stack',
+    tags:['O(1)','Non-Destructive','LIFO'],
+    desc:'Peek (or top) returns the element at the top of the stack without removing it. This is useful for checking the next item to be processed without consuming it.',
+    pros:['O(1) constant time','Non-destructive — stack unchanged','Safe inspection of top item'],
+    cons:['Only views top element','Does not advance the stack','Returns error on empty stack'],
+    examples:[{title:'Syntax checking',desc:'Peek at top of stack to check if brackets match without consuming.'},{title:'Algorithm logic',desc:'Many algorithms need to read top before deciding to pop.'}],
+    vizType:'stack'
+  },
+  // QUEUE
+  {
+    id:'queue-enq', icon:'📦', name:'Queue — Enqueue', category:'Queue',
+    tags:['O(1)','FIFO','Rear Insert'],
+    desc:'Enqueue adds an element to the rear of the queue following the FIFO (First In, First Out) principle. This element will be the last to be removed among currently queued elements.',
+    pros:['O(1) operation','Follows natural FIFO ordering','Simple and predictable'],
+    cons:['Fixed-size array queues can overflow','No random access','Cannot prioritize elements'],
+    examples:[{title:'Task scheduling',desc:'OS task queues use enqueue to add processes waiting for CPU time.'},{title:'Print spooler',desc:'Print jobs enter a queue and are processed in order.'}],
+    vizType:'queue'
+  },
+  {
+    id:'queue-deq', icon:'📤', name:'Queue — Dequeue', category:'Queue',
+    tags:['O(1)','FIFO','Front Remove'],
+    desc:'Dequeue removes and returns the element at the front of the queue. This is the element that has waited the longest, following FIFO.',
+    pros:['O(1) operation','Fair processing order','Predictable behavior'],
+    cons:['Can only access the front element','Empty queue requires special handling','No priority support'],
+    examples:[{title:'Print spooler',desc:'Print jobs are dequeued in the order they were submitted.'},{title:'BFS traversal',desc:'Graph BFS uses dequeue to process nodes level by level.'}],
+    vizType:'queue'
+  },
+  {
+    id:'queue-peek', icon:'👁️', name:'Queue — Front/Peek', category:'Queue',
+    tags:['O(1)','Non-Destructive','FIFO'],
+    desc:'Peek returns the element at the front of the queue without removing it. Useful for inspecting the next item to be processed without consuming it.',
+    pros:['O(1) operation','Non-destructive — queue unchanged','Safe inspection of next item'],
+    cons:['Only views front element','Does not advance the queue','Returns error on empty queue'],
+    examples:[{title:'Scheduler preview',desc:'Checking which process runs next without actually dispatching it.'},{title:'Priority checking',desc:'Inspecting the highest-priority item before deciding to dispatch.'}],
+    vizType:'queue-peek'
+  },
+  // LINKED LIST
+  {
+    id:'ll-insert-start', icon:'🔗', name:'Linked List — Insert Head', category:'Linked List',
+    tags:['O(1)','Head Insert','Dynamic'],
+    desc:'Inserting at the head of a singly linked list is O(1) — create a new node, point its next to the current head, then update head to the new node.',
+    pros:['O(1) constant time','No traversal needed','Simple pointer update'],
+    cons:['Reverses insertion order','Extra pointer memory','Not cache-friendly'],
+    examples:[{title:'Stack push',desc:'Push/pop at the head is O(1), making linked lists ideal for stacks.'},{title:'Prepend operations',desc:'Adding items to the front of a history or undo list.'}],
+    vizType:'ll'
+  },
+  {
+    id:'ll-insert-end', icon:'🔗', name:'Linked List — Insert Tail', category:'Linked List',
+    tags:['O(n)','Tail Insert','Dynamic'],
+    desc:'Inserting at the tail requires traversing to the last node and pointing its next to the new node. Time is O(n) unless a tail pointer is maintained.',
+    pros:['Dynamic size','O(1) with tail pointer','No shifting needed'],
+    cons:['O(n) traversal without tail pointer','Extra pointer memory','Not cache-friendly'],
+    examples:[{title:'Append queue',desc:'Appending jobs to a print queue stored as a linked list.'},{title:'History tracking',desc:'Adding new events to the end of an event log.'}],
+    vizType:'ll-end'
+  },
+  {
+    id:'ll-insert-pos', icon:'🔗', name:'Linked List — Insert at Index', category:'Linked List',
+    tags:['O(n)','Positional','Dynamic'],
+    desc:'Inserting at a specific position requires traversing to position-1, then re-wiring pointers so the new node fits between the predecessor and its next.',
+    pros:['Flexible insertion anywhere','No element shifting','Dynamic memory'],
+    cons:['O(n) traversal','Error-prone pointer manipulation','No direct index access'],
+    examples:[{title:'Sorted insert',desc:'Inserting a task with a specific priority into an ordered linked list.'},{title:'Playlist reorder',desc:'Inserting a song at a specific position in a playlist.'}],
+    vizType:'ll-pos'
+  },
+  {
+    id:'ll-delete', icon:'🗑️', name:'Linked List — Delete', category:'Linked List',
+    tags:['O(1)–O(n)','Pointer Update','Dynamic'],
+    desc:'Linked list supports deleteHead (O(1)), deleteTail (O(n)), and deleteAtIndex (O(n)) by re-wiring pointers to skip the target node.',
+    pros:['O(1) deletion at head','No element shifting','Clean memory management'],
+    cons:['O(n) traversal to find node','Broken links corrupt list','Extra pointer memory'],
+    examples:[{title:'Browser history',desc:'Removing a history entry from navigation history.'},{title:'Task cancellation',desc:'Removing a cancelled task from a linked task queue.'}],
+    vizType:'ll'
+  },
+  // BST
+  {
+    id:'bst-insert', icon:'🌲', name:'BST — Insert', category:'BST',
+    tags:['O(log n) avg','O(n) worst','Recursive'],
+    desc:'Inserting into a Binary Search Tree maintains the BST property: left < parent < right. Starting at the root, compare and move left or right until an empty spot is found.',
+    pros:['O(log n) average insertion','Maintains sorted order','Efficient traversal gives sorted output'],
+    cons:['Can degrade to O(n) with sorted input','No automatic rebalancing','Complex deletion'],
+    examples:[{title:'Symbol tables',desc:'Compilers use BST-based structures to store and look up variable names fast.'},{title:'Auto-complete',desc:'Sorted dictionary stored in BST for prefix-based search.'}],
+    vizType:'bst'
+  },
+  {
+    id:'bst-inorder', icon:'🌿', name:'BST — Inorder Traversal', category:'BST',
+    tags:['O(n)','Left-Root-Right','Sorted Output'],
+    desc:'Inorder traversal visits the left subtree, then the root, then the right subtree. For a BST, this produces elements in ascending sorted order.',
+    pros:['Produces sorted output for BST','Simple recursive logic','Visits every node exactly once'],
+    cons:['O(h) stack space','Purely sequential','Not useful for non-BST trees if sorted order is needed'],
+    examples:[{title:'Sorted data export',desc:'Databases use inorder traversal of B+ trees for range query results.'},{title:'Validation',desc:'Check if a tree is a valid BST by verifying inorder is sorted.'}],
+    vizType:'bst'
+  },
+  {
+    id:'bst-preorder', icon:'🌿', name:'BST — Preorder Traversal', category:'BST',
+    tags:['O(n)','Root-Left-Right','Tree Copy'],
+    desc:'Preorder traversal visits the root first, then the left subtree, then the right subtree. Useful for creating a copy of the tree or serializing the tree structure.',
+    pros:['Great for tree serialization','Root is always first','Useful in expression trees'],
+    cons:['Does not produce sorted output','O(h) recursion stack','Less intuitive than inorder for BSTs'],
+    examples:[{title:'Tree serialization',desc:'Preorder output is used to reconstruct the exact same tree later.'},{title:'File systems',desc:'Directory structure traversal (parent before children).'}],
+    vizType:'bst-pre'
+  },
+  {
+    id:'bst-postorder', icon:'🌿', name:'BST — Postorder Traversal', category:'BST',
+    tags:['O(n)','Left-Right-Root','Safe Delete'],
+    desc:'Postorder traversal visits the left subtree, then the right subtree, then the root. Ideal for safely deleting a tree since children are processed before parents.',
+    pros:['Safe for tree deletion','Useful in expression evaluation','Natural for bottom-up processing'],
+    cons:['Root is always last','O(h) recursion stack','Less intuitive for searching'],
+    examples:[{title:'Safe tree cleanup',desc:'Deleting all nodes by processing children before their parent.'},{title:'Expression trees',desc:'Evaluating expressions stored as trees (operands before operators).'}],
+    vizType:'bst-post'
+  },
+  {
+    id:'bst-delete', icon:'🌲', name:'BST — Delete', category:'BST',
+    tags:['O(log n) avg','3 Cases','In-Order Successor'],
+    desc:'BST deletion has three cases: deleting a leaf (remove), a node with one child (bypass it), or a node with two children (replace with inorder successor).',
+    pros:['Maintains BST property after deletion','Elegant inorder successor approach','O(log n) average case'],
+    cons:['Three cases make it complex to implement','Can degrade to O(n) on unbalanced trees','Successor-finding adds traversal cost'],
+    examples:[{title:'Contact deletion',desc:'Removing a contact from a BST-based phone book while keeping others sorted.'},{title:'Symbol removal',desc:'Removing a variable from a compiler symbol table.'}],
+    vizType:'bst-del'
+  },
+  {
+    id:'bst-search', icon:'🔍', name:'BST — Search', category:'BST',
+    tags:['O(log n) avg','O(n) worst','Compare & Descend'],
+    desc:'Searching a BST starts at the root and uses the BST property to navigate: go left if target is smaller, go right if larger. This halves the search space at each step.',
+    pros:['O(log n) average for balanced trees','Simple recursive or iterative logic','No extra data structures needed'],
+    cons:['O(n) worst case on unbalanced tree','Requires exact key match','Less efficient than hash maps for pure lookup'],
+    examples:[{title:'Dictionary lookup',desc:'Looking up a word stored in a BST by key comparison.'},{title:'Range queries',desc:'Finding all values between two bounds using BST traversal.'}],
+    vizType:'bst-search'
+  },
+  // GRAPH
+  {
+    id:'graph-ds-bfs', icon:'🕸️', name:'Graph — BFS (Add & Run)', category:'Graph',
+    tags:['O(V+E)','Level-Order','Queue'],
+    desc:'Build a graph by adding nodes and edges, then run BFS starting from a chosen node. BFS explores all neighbors at the current depth before going deeper.',
+    pros:['Finds shortest path in unweighted graphs','Level-order exploration','Guaranteed completeness'],
+    cons:['Requires O(V) extra space for queue','Not suitable for weighted graphs','Can be slower than DFS in some scenarios'],
+    examples:[{title:'Social network',desc:'Finding all friends within 2 connections uses BFS level by level.'},{title:'Web crawling',desc:'BFS crawls links layer by layer starting from a seed URL.'}],
+    vizType:'graph-bfs'
+  },
+  {
+    id:'graph-ds-dfs', icon:'🔮', name:'Graph — DFS (Add & Run)', category:'Graph',
+    tags:['O(V+E)','Depth-First','Stack/Recursion'],
+    desc:'Build a graph by adding nodes and edges, then run DFS starting from a chosen node. DFS goes deep along one path, backtracking when it hits a dead end.',
+    pros:['Low memory usage','Great for cycle detection','Finds connected components'],
+    cons:['Does not guarantee shortest path','Can get lost in deep branches','Stack overflow risk in recursion'],
+    examples:[{title:'Maze solving',desc:'DFS explores one path fully before backtracking to find the exit.'},{title:'Dependency resolution',desc:'Build systems use DFS to resolve build order.'}],
+    vizType:'graph-dfs'
+  },
+  // BFS/DFS from algo page
+  {
+    id:'bt-bfs', icon:'🌳', name:'Binary Tree — BFS', category:'BST',
+    tags:['O(n)','Level-Order','Queue-based'],
+    desc:'Breadth-First Search (level-order traversal) visits all nodes at each level before moving to the next. It uses a queue to track nodes to visit.',
+    pros:['Finds shortest path in unweighted trees','Level-order view is intuitive','Used in many graph algorithms'],
+    cons:['Requires O(n) queue space for wide trees','Not memory-efficient for very wide trees','Does not exploit depth structure'],
+    examples:[{title:'Level-order printing',desc:'Displaying a tree level-by-level, used in UI components and debugging.'},{title:'Min depth finding',desc:'BFS finds the minimum depth of a binary tree efficiently.'}],
+    vizType:'bst'
+  }
+];
+
+/* ── RENDER CARDS ── */
+function makeCard(item,delay=0){
+  const div=document.createElement('div');
+  div.className='card';
+  div.setAttribute('data-cat',item.category);
+  div.setAttribute('data-name',item.name.toLowerCase());
+  div.style.animationDelay=`${delay}ms`;
+  div.innerHTML=`
+    <span class="card-icon">${item.icon}</span>
+    <h3>${item.name}</h3>
+    <p>${item.desc.slice(0,110)}…</p>
+    <div class="tags">
+      <span class="tag cat">${item.category}</span>
+      ${item.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+    </div>`;
+  div.onclick=()=>openDetail(item);
+  return div;
+}
+
+function renderHome(){
+  const ag=document.getElementById('homeAlgoCards');
+  const dg=document.getElementById('homeDSCards');
+  if(!ag||!dg)return;
+  ag.innerHTML=''; dg.innerHTML='';
+  algorithms.slice(0,6).forEach((a,i)=>ag.appendChild(makeCard(a,i*60)));
+  dataStructures.slice(0,6).forEach((d,i)=>dg.appendChild(makeCard(d,i*60)));
+  document.getElementById('algoCount').textContent=algorithms.length;
+  document.getElementById('dsCount').textContent=dataStructures.length;
+}
+
+function renderAlgoCards(cat='all'){
+  const g=document.getElementById('algoCards'); if(!g)return;
+  g.innerHTML='';
+  const items=cat==='all'?algorithms:algorithms.filter(a=>a.category===cat);
+  items.forEach((a,i)=>g.appendChild(makeCard(a,i*50)));
+}
+
+function renderDSCards(cat='all'){
+  const g=document.getElementById('dsCards'); if(!g)return;
+  g.innerHTML='';
+  const items=cat==='all'?dataStructures:dataStructures.filter(d=>d.category===cat);
+  items.forEach((d,i)=>g.appendChild(makeCard(d,i*50)));
+}
+
+function filterAlgo(cat,el){
+  document.querySelectorAll('#page-algorithms .filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); renderAlgoCards(cat);
+}
+function filterDS(cat,el){
+  document.querySelectorAll('#page-datastructures .filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); renderDSCards(cat);
+}
+function filterCards(){
+  const q=(document.getElementById('globalSearch')?.value||'').toLowerCase();
+  document.querySelectorAll('#homeAlgoCards .card,#homeDSCards .card').forEach(c=>{
+    c.style.display=c.getAttribute('data-name').includes(q)?'':'none';
+  });
+}
+
+/* ── DETAIL PAGE ── */
+function openDetail(item){
+  currentItem=item;
+  document.getElementById('detailTitle').textContent=`${item.icon} ${item.name}`;
+  const tagsEl=document.getElementById('detailTags');
+  tagsEl.innerHTML=`<span class="tag cat">${item.category}</span>`+item.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  document.getElementById('detailCode').innerHTML=makeCodeBlock(item.id);
+  showPage('detail');
+}
+
+/* ── VISUALIZATION ── */
+let vizSteps=[], vizIdx=0, vizInterval=null, vizPaused=false;
+
+function showViz(item){
+  if(!item)return;
+  document.getElementById('vizTitle').textContent=`${item.icon} ${item.name}`;
+  vizSteps=[]; vizIdx=0; vizPaused=false; clearInterval(vizInterval);
+  const panel=document.getElementById('vizInputPanel');
+
+  if(item.vizType==='sort'){
+    panel.innerHTML=`<h2>⚙️ Configuration</h2>
+      <label>Array values (comma-separated)</label>
+      <input type="text" id="vizArray" value="64,34,25,12,22,11,90" style="max-width:320px;">
+      <div class="btn-row">
+        <button class="btn-viz" onclick="startSortViz()">▶ Start Visualization</button>
+        <button class="btn-reset" onclick="resetViz()">↺ Reset</button>
+      </div>`;
+  } else if(item.vizType==='search'){
+    panel.innerHTML=`<h2>⚙️ Configuration</h2>
+      <label>Array (sorted for binary search)</label>
+      <input type="text" id="vizArray" value="2,5,8,12,16,23,38,56,72,91" style="max-width:320px;">
+      <label style="margin-top:.8rem;">Target value</label>
+      <input type="number" id="vizTarget" value="23" style="max-width:120px;">
+      <div class="btn-row">
+        <button class="btn-viz" onclick="startSearchViz()">▶ Start Visualization</button>
+        <button class="btn-reset" onclick="resetViz()">↺ Reset</button>
+      </div>`;
+  } else if(item.vizType==='ll'||item.vizType==='ll-end'||item.vizType==='ll-pos'){
+    const action=item.id.includes('delete')?'delete':'insert';
+    panel.innerHTML=`<h2>⚙️ Configuration</h2>
+      <label>Initial values (comma-separated)</label>
+      <input type="text" id="vizArray" value="10,20,30,40,50" style="max-width:240px;">
+      <label style="margin-top:.8rem;">Node value to ${action}</label>
+      <input type="number" id="vizTarget" value="25" style="max-width:120px;">
+      ${item.vizType==='ll-pos'?`<label style="margin-top:.8rem;">Position (0-indexed)</label><input type="number" id="vizPos" value="2" style="max-width:120px;">` : ''}
+      <div class="btn-row">
+        <button class="btn-viz" onclick="startLLViz()">▶ Start Visualization</button>
+        <button class="btn-reset" onclick="resetViz()">↺ Reset</button>
+      </div>`;
+  } else if(item.vizType==='queue'||item.vizType==='queue-peek'){
+    panel.innerHTML=`<h2>⚙️ Configuration</h2>
+      <label>Initial queue values</label>
+      <input type="text" id="vizArray" value="10,20,30" style="max-width:240px;">
+      <label style="margin-top:.8rem;">Value to ${item.id.includes('deq')?'dequeue':item.id.includes('peek')?'peek at':'enqueue'}</label>
+      <input type="number" id="vizTarget" value="40" style="max-width:120px;">
+      <div class="btn-row">
+        <button class="btn-viz" onclick="startQueueViz()">▶ Start Visualization</button>
+        <button class="btn-reset" onclick="resetViz()">↺ Reset</button>
+      </div>`;
+  } else if(item.vizType==='stack'){
+    panel.innerHTML=`<h2>⚙️ Configuration</h2>
+      <label>Initial stack values (bottom to top)</label>
+      <input type="text" id="vizArray" value="10,20,30" style="max-width:240px;">
+      <label style="margin-top:.8rem;">Value to push / peek</label>
+      <input type="number" id="vizTarget" value="40" style="max-width:120px;">
+      <div class="btn-row">
+        <button class="btn-viz" onclick="startStackViz()">▶ Start Visualization</button>
+        <button class="btn-reset" onclick="resetViz()">↺ Reset</button>
+      </div>`;
+  } else if(item.vizType==='graph-bfs'||item.vizType==='graph-dfs'){
+    panel.innerHTML=`<h2>⚙️ Configuration</h2>
+      <label>Edges (e.g. 0-1,0-2,1-3,2-4)</label>
+      <input type="text" id="vizArray" value="0-1,0-2,1-3,1-4,2-5,2-6" style="max-width:340px;">
+      <label style="margin-top:.8rem;">Start node</label>
+      <input type="number" id="vizTarget" value="0" style="max-width:100px;">
+      <div class="btn-row">
+        <button class="btn-viz" onclick="startGraphViz('${item.vizType}')">▶ Start Visualization</button>
+        <button class="btn-reset" onclick="resetViz()">↺ Reset</button>
+      </div>`;
+  } else if(item.vizType==='bst'||item.vizType==='bst-del'||item.vizType==='bst-search'||item.vizType==='bst-pre'||item.vizType==='bst-post'){
+    panel.innerHTML=`<h2>⚙️ Configuration</h2>
+      <label>Tree values (inserted in order)</label>
+      <input type="text" id="vizArray" value="50,30,70,20,40,60,80" style="max-width:300px;">
+      <label style="margin-top:.8rem;">Target value</label>
+      <input type="number" id="vizTarget" value="35" style="max-width:120px;">
+      <div class="btn-row">
+        <button class="btn-viz" onclick="startBSTViz()">▶ Start Visualization</button>
+        <button class="btn-reset" onclick="resetViz()">↺ Reset</button>
+      </div>`;
+  }
+  showPage('viz');
+}
+
+function resetViz(){
+  clearInterval(vizInterval); vizSteps=[]; vizIdx=0; vizPaused=false;
+  document.getElementById('vizDisplay').innerHTML='';
+  document.getElementById('statStep').textContent='-';
+  document.getElementById('statComp').textContent='0';
+  document.getElementById('statSwap').textContent='0';
+}
+function vizPause(){vizPaused=true;clearInterval(vizInterval);}
+function vizPlay(){if(vizPaused&&vizSteps.length){vizPaused=false;runVizAuto();}}
+function vizStep(){vizPaused=true;clearInterval(vizInterval);if(vizIdx<vizSteps.length)renderVizStep(vizSteps[vizIdx++]);}
+function getSpeed(){return Math.max(200,1200-Number(document.getElementById('speedSlider').value)*100);}
+document.getElementById('speedSlider').addEventListener('input',function(){document.getElementById('speedVal').textContent=this.value;});
+function runVizAuto(){
+  clearInterval(vizInterval);
+  vizInterval=setInterval(()=>{
+    if(vizIdx>=vizSteps.length){clearInterval(vizInterval);return;}
+    renderVizStep(vizSteps[vizIdx++]);
+  },getSpeed());
+}
+
+/* ── STACK VIZ ── */
+function startStackViz(){
+  const vals=document.getElementById('vizArray').value.split(',').map(x=>parseInt(x.trim())).filter(n=>!isNaN(n));
+  const target=parseInt(document.getElementById('vizTarget').value);
+  vizSteps=[]; 
+  const vt=currentItem?.vizType; 
+  const vid=currentItem?.id;
+  if(vid==='stack-push') generateStackPush(vals,target);
+  else if(vid==='stack-pop') generateStackPop(vals);
+  else if(vid==='stack-peek') generateStackPeek(vals);
+  else generateStackPush(vals,target);
+  vizIdx=0; runVizAuto();
+}
+
+function sStep(stack,msg,highlight=-1){
+  vizSteps.push({type:'stack',stack:[...stack],msg,highlight});
+}
+function generateStackPush(vals,target){
+  let s=[...vals];
+  sStep(s,`Initial stack — TOP ↑`);
+  sStep(s,`Pushing ${target} onto the stack...`);
+  s.push(target);
+  sStep(s,`✅ ${target} pushed! Stack size = ${s.length}`,s.length-1);
+}
+function generateStackPop(vals){
+  let s=[...vals];
+  sStep(s,`Initial stack — TOP ↑`);
+  if(!s.length){vizSteps.push({type:'stack',stack:[],msg:'❌ Stack underflow! Cannot pop from empty stack.'});return;}
+  sStep(s,`Popping top element: ${s[s.length-1]}`,s.length-1);
+  const removed=s.pop();
+  sStep(s,`✅ ${removed} popped! Stack size = ${s.length}`);
+}
+function generateStackPeek(vals){
+  let s=[...vals];
+  sStep(s,`Initial stack — TOP ↑`);
+  if(!s.length){vizSteps.push({type:'stack',stack:[],msg:'❌ Stack is empty — nothing to peek!'});return;}
+  sStep(s,`Peek — inspecting top element without removing it`,s.length-1);
+  sStep(s,`Top element is: ${s[s.length-1]}`,s.length-1);
+  sStep(s,`✅ Peek complete! Stack is unchanged. Top = ${s[s.length-1]}`,s.length-1);
+}
+
+/* ── QUEUE VIZ ── */
+function startQueueViz(){
+  const vals=document.getElementById('vizArray').value.split(',').map(x=>parseInt(x.trim())).filter(n=>!isNaN(n));
+  const target=parseInt(document.getElementById('vizTarget').value);
+  vizSteps=[];
+  const vid=currentItem?.id;
+  if(vid==='queue-deq')generateDequeue(vals);
+  else if(vid==='queue-peek')generatePeek(vals);
+  else generateEnqueue(vals,target);
+  vizIdx=0;runVizAuto();
+}
+function qStep(q,msg,hi=-1){vizSteps.push({type:'queue',queue:[...q],msg,highlight:hi});}
+function generateEnqueue(vals,target){
+  let q=[...vals];
+  qStep(q,`Initial queue — FRONT → REAR`);
+  qStep(q,`Enqueueing ${target} at the rear...`);
+  q.push(target);
+  qStep(q,`✅ ${target} enqueued! Queue size = ${q.length}`,q.length-1);
+}
+function generateDequeue(vals){
+  let q=[...vals];
+  qStep(q,`Initial queue — FRONT → REAR`);
+  if(!q.length){vizSteps.push({type:'queue',queue:[],msg:'❌ Queue is empty — underflow!'});return;}
+  qStep(q,`Dequeuing front element: ${q[0]}`,0);
+  const removed=q[0];
+  q=q.slice(1);
+  qStep(q,`${removed} removed from front`);
+  qStep(q,`✅ Dequeue complete! Queue size = ${q.length}`);
+}
+function generatePeek(vals){
+  let q=[...vals];
+  qStep(q,`Initial queue — FRONT → REAR`);
+  if(!q.length){vizSteps.push({type:'queue',queue:[],msg:'❌ Queue is empty — nothing to peek!'});return;}
+  qStep(q,`Peek — inspecting front element without removing it`,0);
+  qStep(q,`Front element is: ${q[0]}`,0);
+  qStep(q,`✅ Peek complete! Queue is unchanged. Front = ${q[0]}`,0);
+}
+
+/* ── SORT VIZ ── */
+function startSortViz(){
+  const vals=document.getElementById('vizArray').value.split(',').map(x=>parseInt(x.trim())).filter(n=>!isNaN(n));
+  vizSteps=[];
+  const vid=currentItem?.id;
+  if(vid==='selection')generateSelectionSort(vals);
+  else if(vid==='insertion')generateInsertionSort(vals);
+  else generateBubbleSort(vals);
+  vizIdx=0;runVizAuto();
+}
+function barStep(arr,msg,comparing=[],sorted=[],swapping=[]){
+  const s=vizSteps.filter(s=>s.type==='bars');
+  const prev=s.length?s[s.length-1]:{comparisons:0,swaps:0};
+  const comps=comparing.length>0?prev.comparisons+1:prev.comparisons;
+  const swaps=swapping.length>0?prev.swaps+1:prev.swaps;
+  vizSteps.push({type:'bars',arr:[...arr],msg,comparing,sorted,swapping,comparisons:comps,swaps});
+}
+function generateBubbleSort(arr){
+  const a=[...arr],n=a.length;
+  barStep(a,`Starting Bubble Sort on [${a.join(', ')}]`);
+  const sortedIdx=[];
+  for(let i=0;i<n-1;i++){
+    let swapped=false;
+    for(let j=0;j<n-i-1;j++){
+      barStep(a,`Comparing a[${j}]=${a[j]} and a[${j+1}]=${a[j+1]}`,[j,j+1],[...sortedIdx]);
+      if(a[j]>a[j+1]){
+        barStep(a,`Swapping ${a[j]} and ${a[j+1]}`,[],[...sortedIdx],[j,j+1]);
+        [a[j],a[j+1]]=[a[j+1],a[j]]; swapped=true;
+        barStep(a,`After swap: [${a.join(', ')}]`,[],[...sortedIdx]);
+      }
+    }
+    sortedIdx.push(n-1-i);
+    if(!swapped){barStep(a,`✅ Array already sorted! Early exit.`,[],[...Array(n).keys()]);break;}
+  }
+  barStep(a,`✅ Bubble Sort complete! [${a.join(', ')}]`,[],[...Array(n).keys()]);
+}
+function generateSelectionSort(arr){
+  const a=[...arr],n=a.length; const sortedIdx=[];
+  barStep(a,`Starting Selection Sort`);
+  for(let i=0;i<n-1;i++){
+    let minIdx=i;
+    barStep(a,`Pass ${i+1}: Finding minimum from index ${i}...`,[i],[...sortedIdx]);
+    for(let j=i+1;j<n;j++){
+      barStep(a,`Checking a[${j}]=${a[j]} vs current min a[${minIdx}]=${a[minIdx]}`,[j,minIdx],[...sortedIdx]);
+      if(a[j]<a[minIdx])minIdx=j;
+    }
+    if(minIdx!==i){
+      barStep(a,`Swapping ${a[i]} with min ${a[minIdx]}`,[],[...sortedIdx],[i,minIdx]);
+      [a[i],a[minIdx]]=[a[minIdx],a[i]];
+    }
+    sortedIdx.push(i);
+    barStep(a,`Position ${i} fixed: ${a[i]}`,[],[...sortedIdx]);
+  }
+  sortedIdx.push(n-1);
+  barStep(a,`✅ Selection Sort complete! [${a.join(', ')}]`,[],[...sortedIdx]);
+}
+function generateInsertionSort(arr){
+  const a=[...arr],n=a.length; const sortedIdx=[0];
+  barStep(a,`Starting Insertion Sort — index 0 is trivially sorted`,[],[...sortedIdx]);
+  for(let i=1;i<n;i++){
+    const key=a[i]; let j=i-1;
+    barStep(a,`Inserting key=${key} at position ${i}`,[i],[...sortedIdx]);
+    while(j>=0&&a[j]>key){
+      barStep(a,`${a[j]} > ${key}, shifting right`,[j],[...sortedIdx]);
+      a[j+1]=a[j]; j--;
+    }
+    a[j+1]=key; sortedIdx.push(i);
+    barStep(a,`Placed ${key} at index ${j+1}`,[],[...sortedIdx]);
+  }
+  barStep(a,`✅ Insertion Sort complete! [${a.join(', ')}]`,[],[...Array(n).keys()]);
+}
+
+/* ── SEARCH VIZ ── */
+function startSearchViz(){
+  const vals=document.getElementById('vizArray').value.split(',').map(x=>parseInt(x.trim())).filter(n=>!isNaN(n));
+  const target=parseInt(document.getElementById('vizTarget').value);
+  vizSteps=[];
+  if(currentItem?.id==='binary')generateBinarySearch(vals,target);
+  else generateLinearSearch(vals,target);
+  vizIdx=0;runVizAuto();
+}
+function generateLinearSearch(arr,target){
+  let comps=0;
+  vizSteps.push({type:'search-bars',arr:[...arr],msg:`Linear Search for ${target}`,comparisons:comps,swaps:0});
+  for(let i=0;i<arr.length;i++){
+    comps++;
+    if(arr[i]===target){
+      vizSteps.push({type:'search-bars',arr:[...arr],msg:`✅ Found ${target} at index ${i}!`,found:i,comparisons:comps,swaps:0});
+      return;
+    }
+    vizSteps.push({type:'search-bars',arr:[...arr],msg:`Checking index ${i}: ${arr[i]} ≠ ${target}`,mid:i,comparisons:comps,swaps:0});
+  }
+  vizSteps.push({type:'search-bars',arr:[...arr],msg:`❌ ${target} not found!`,comparisons:comps,swaps:0});
+}
+function generateBinarySearch(arr,target){
+  let lo=0,hi=arr.length-1,comps=0;
+  vizSteps.push({type:'search-bars',arr:[...arr],msg:`Binary Search for ${target}`,range:[lo,hi],comparisons:0,swaps:0});
+  while(lo<=hi){
+    const mid=Math.floor((lo+hi)/2); comps++;
+    vizSteps.push({type:'search-bars',arr:[...arr],msg:`mid=${mid}, arr[mid]=${arr[mid]}, target=${target}`,mid,range:[lo,hi],eliminated:true,comparisons:comps,swaps:0});
+    if(arr[mid]===target){
+      vizSteps.push({type:'search-bars',arr:[...arr],msg:`✅ Found ${target} at index ${mid}!`,found:mid,range:[lo,hi],comparisons:comps,swaps:0});
+      return;
+    } else if(arr[mid]<target){lo=mid+1;vizSteps.push({type:'search-bars',arr:[...arr],msg:`${arr[mid]} < ${target} — search RIGHT half`,mid,range:[lo,hi],eliminated:true,comparisons:comps,swaps:0});}
+    else{hi=mid-1;vizSteps.push({type:'search-bars',arr:[...arr],msg:`${arr[mid]} > ${target} — search LEFT half`,mid,range:[lo,hi],eliminated:true,comparisons:comps,swaps:0});}
+  }
+  vizSteps.push({type:'search-bars',arr:[...arr],msg:`❌ ${target} not found!`,comparisons:comps,swaps:0});
+}
+
+/* ── LL VIZ ── */
+function startLLViz(){
+  const vals=document.getElementById('vizArray').value.split(',').map(x=>parseInt(x.trim())).filter(n=>!isNaN(n));
+  const target=parseInt(document.getElementById('vizTarget').value);
+  const pos=parseInt(document.getElementById('vizPos')?.value)||2;
+  vizSteps=[];
+  const vt=currentItem?.vizType,vid=currentItem?.id;
+  if(vid.includes('delete'))generateLLDelete(vals,target);
+  else if(vt==='ll-end')generateLLInsertEnd(vals,target);
+  else if(vt==='ll-pos')generateLLInsertPos(vals,target,pos);
+  else generateLLInsertHead(vals,target);
+  vizIdx=0;runVizAuto();
+}
+function llStep(nodes,msg){vizSteps.push({type:'ll',nodes:[...nodes.map(n=>({...n}))],msg});}
+function generateLLInsertHead(vals,target){
+  let nodes=vals.map(v=>({val:v}));
+  llStep(nodes,`Initial linked list`);
+  llStep(nodes,`Creating new node: ${target}`);
+  nodes=[{val:target,isNew:true},...nodes];
+  llStep(nodes,`New node → head; old head becomes next`);
+  nodes[0].isNew=false; nodes[0].highlight=true;
+  llStep(nodes,`✅ ${target} inserted at head!`);
+}
+function generateLLInsertEnd(vals,target){
+  let nodes=vals.map(v=>({val:v}));
+  llStep(nodes,`Initial linked list`);
+  for(let i=0;i<nodes.length;i++){
+    nodes.forEach((n,j)=>n.highlight=(j===i));
+    llStep(nodes,`Traversing to find tail... at node ${nodes[i].val}`);
+  }
+  nodes.forEach(n=>n.highlight=false);
+  nodes.push({val:target,isNew:true});
+  llStep(nodes,`✅ ${target} inserted at tail!`);
+}
+function generateLLInsertPos(vals,target,pos){
+  let nodes=vals.map(v=>({val:v}));
+  llStep(nodes,`Initial linked list`);
+  for(let i=0;i<Math.min(pos,nodes.length);i++){
+    nodes.forEach((n,j)=>n.highlight=(j===i));
+    llStep(nodes,`Traversing to position ${pos}... at node ${nodes[i].val} (index ${i})`);
+  }
+  nodes.forEach(n=>n.highlight=false);
+  nodes.splice(pos,0,{val:target,isNew:true});
+  llStep(nodes,`✅ ${target} inserted at index ${pos}!`);
+}
+function generateLLDelete(vals,target){
+  let nodes=vals.map(v=>({val:v}));
+  llStep(nodes,`Initial linked list`);
+  const idx=nodes.findIndex(n=>n.val===target);
+  if(idx===-1){llStep(nodes,`❌ Node ${target} not found!`);return;}
+  for(let i=0;i<=idx;i++){
+    nodes.forEach((n,j)=>n.highlight=(j===i));
+    llStep(nodes,`Searching... at node ${nodes[i].val}`);
+  }
+  llStep(nodes,`Found ${target} at index ${idx} — re-wiring pointers`);
+  nodes=nodes.filter(n=>n.val!==target);
+  nodes.forEach(n=>n.highlight=false);
+  llStep(nodes,`✅ ${target} deleted!`);
+}
+
+/* ── GRAPH VIZ ── */
+function startGraphViz(type){
+  const edgeStr=document.getElementById('vizArray').value;
+  const start=parseInt(document.getElementById('vizTarget').value)||0;
+  const graph={};const nodeSet=new Set();
+  edgeStr.split(',').forEach(e=>{
+    const [a,b]=e.trim().split('-').map(Number);
+    if(!graph[a])graph[a]=[];if(!graph[b])graph[b]=[];
+    graph[a].push(b);graph[b].push(a);
+    nodeSet.add(a);nodeSet.add(b);
+  });
+  const nodes=[...nodeSet].sort((a,b)=>a-b);
+  vizSteps=[];
+  if(type==='graph-bfs')generateGraphBFS(graph,nodes,start);
+  else generateGraphDFS(graph,nodes,start);
+  vizIdx=0;runVizAuto();
+}
+
+// Position nodes in a circle
+function nodePositions(nodes){
+  const cx=280,cy=180,r=120;
+  const pos={};
+  nodes.forEach((n,i)=>{
+    const angle=(2*Math.PI*i/nodes.length)-Math.PI/2;
+    pos[n]={x:cx+r*Math.cos(angle),y:cy+r*Math.sin(angle)};
+  });
+  return pos;
+}
+
+function graphStep(graph,nodes,visited,current,result,msg,pos){
+  vizSteps.push({type:'graph',graph,nodes,visited:[...visited],current,result:[...result],msg,pos});
+}
+
+function generateGraphBFS(graph,nodes,start){
+  const pos=nodePositions(nodes);
+  const visited=new Set(),queue=[start],result=[];
+  visited.add(start);
+  graphStep(graph,nodes,visited,start,result,`BFS from node ${start} — initialising queue`,pos);
+  while(queue.length){
+    const node=queue.shift();
+    result.push(node);
+    graphStep(graph,nodes,visited,node,result,`Visiting node ${node} — Result: [${result.join(', ')}]`,pos);
+    for(const nb of (graph[node]||[])){
+      if(!visited.has(nb)){
+        visited.add(nb); queue.push(nb);
+        graphStep(graph,nodes,visited,nb,result,`Discovered neighbour ${nb} — added to queue`,pos);
+      }
+    }
+  }
+  graphStep(graph,nodes,visited,-1,result,`✅ BFS complete! Order: [${result.join(', ')}]`,pos);
+}
+
+function generateGraphDFS(graph,nodes,start){
+  const pos=nodePositions(nodes);
+  const visited=new Set(),result=[];
+  graphStep(graph,nodes,visited,start,result,`DFS from node ${start}`,pos);
+  function dfs(node){
+    visited.add(node);result.push(node);
+    graphStep(graph,nodes,visited,node,result,`Visiting node ${node} — Result: [${result.join(', ')}]`,pos);
+    for(const nb of (graph[node]||[])){
+      if(!visited.has(nb)){
+        graphStep(graph,nodes,visited,nb,result,`Going deeper to ${nb}`,pos);
+        dfs(nb);
+      }
+    }
+    graphStep(graph,nodes,visited,node,result,`Backtracking from ${node}`,pos);
+  }
+  dfs(start);
+  graphStep(graph,nodes,visited,-1,result,`✅ DFS complete! Order: [${result.join(', ')}]`,pos);
+}
+
+/* ── BST VISUALIZER ── */
+function startBSTViz(){
+  const vals=document.getElementById('vizArray').value.split(',').map(x=>parseInt(x.trim())).filter(n=>!isNaN(n));
+  const target=parseInt(document.getElementById('vizTarget').value);
+  vizSteps=[];
+  const vt=currentItem?.vizType;
+  if(vt==='bst-pre')generateBSTPreorder(vals);
+  else if(vt==='bst-post')generateBSTPostorder(vals);
+  else if(vt==='bst-del')generateBSTDelete(vals,target);
+  else if(vt==='bst-search')generateBSTSearch(vals,target);
+  else if(currentItem?.id==='bst-inorder')generateBSTInorder(vals);
+  else if(currentItem?.id==='bt-bfs')generateBSTBFS(vals);
+  else generateBSTInsert(vals,target);
+  vizIdx=0;runVizAuto();
+}
+class BSTNode{constructor(v){this.val=v;this.left=null;this.right=null;}}
+function bstInsertNode(root,val){
+  if(!root)return new BSTNode(val);
+  if(val<root.val)root.left=bstInsertNode(root.left,val);
+  else if(val>root.val)root.right=bstInsertNode(root.right,val);
+  return root;
+}
+function layoutBST(root,x,y,dx,nodes,edges,parent=null){
+  if(!root)return;
+  const node={val:root.val,x,y};
+  nodes.push(node);
+  if(parent)edges.push({x1:parent.x,y1:parent.y,x2:x,y2:y});
+  layoutBST(root.left,x-dx,y+65,dx/1.7,nodes,edges,node);
+  layoutBST(root.right,x+dx,y+65,dx/1.7,nodes,edges,node);
+}
+function bstSnapshot(root,activeVal,visitedVals,msg,insertedVal=null){
+  const nodes=[],edges=[];
+  layoutBST(root,300,40,130,nodes,edges);
+  nodes.forEach(n=>{n.active=n.val===activeVal;n.visited=visitedVals.includes(n.val)&&n.val!==activeVal;n.inserted=n.val===insertedVal;});
+  vizSteps.push({type:'bst',nodes,edges,msg,svgW:600,svgH:280});
+}
+function buildTree(vals){let root=null;for(const v of vals)root=bstInsertNode(root,v);return root;}
+function generateBSTInsert(vals,target){
+  let root=buildTree(vals);
+  bstSnapshot(root,null,vals,`BST built with: ${vals.join(', ')}`);
+  let cur=root,path=[];
+  bstSnapshot(root,root.val,[],`Inserting ${target} — starting at root ${root.val}`);
+  while(cur){
+    path.push(cur.val);
+    if(target<cur.val){
+      if(!cur.left){let r2=buildTree([...vals,target]);const n2=[],e2=[];layoutBST(r2,300,40,130,n2,e2);n2.forEach(n=>{n.inserted=n.val===target;n.active=n.val===target;});vizSteps.push({type:'bst',nodes:n2,edges:e2,msg:`✅ Inserted ${target} as left child of ${cur.val}`,svgW:600,svgH:280});return;}
+      bstSnapshot(root,cur.left.val,path,`${target} < ${cur.val} — go left`);cur=cur.left;
+    } else {
+      if(!cur.right){let r2=buildTree([...vals,target]);const n2=[],e2=[];layoutBST(r2,300,40,130,n2,e2);n2.forEach(n=>{n.inserted=n.val===target;n.active=n.val===target;});vizSteps.push({type:'bst',nodes:n2,edges:e2,msg:`✅ Inserted ${target} as right child of ${cur.val}`,svgW:600,svgH:280});return;}
+      bstSnapshot(root,cur.right.val,path,`${target} > ${cur.val} — go right`);cur=cur.right;
+    }
+  }
+}
+function generateBSTSearch(vals,target){
+  let root=buildTree(vals);
+  bstSnapshot(root,null,[],`BST ready. Searching for ${target}`);
+  let cur=root;
+  while(cur){
+    bstSnapshot(root,cur.val,[],`At node ${cur.val} — compare with target ${target}`);
+    if(cur.val===target){bstSnapshot(root,cur.val,[cur.val],`✅ Found ${target}!`);return;}
+    else if(target<cur.val){bstSnapshot(root,cur.val,[],`${target} < ${cur.val} — go left`);cur=cur.left;}
+    else{bstSnapshot(root,cur.val,[],`${target} > ${cur.val} — go right`);cur=cur.right;}
+  }
+  bstSnapshot(root,null,[],`❌ ${target} not found in BST`);
+}
+function generateBSTDelete(vals,target){
+  let root=buildTree(vals);
+  bstSnapshot(root,null,[],`BST built. Deleting ${target}`);
+  bstSnapshot(root,root.val,[],`Searching for ${target}...`);
+  function findMin(node){while(node.left)node=node.left;return node;}
+  function deleteNode(node,val){
+    if(!node)return null;
+    if(val<node.val){bstSnapshot(root,node.val,[],`${val} < ${node.val} — go left`);node.left=deleteNode(node.left,val);}
+    else if(val>node.val){bstSnapshot(root,node.val,[],`${val} > ${node.val} — go right`);node.right=deleteNode(node.right,val);}
+    else{
+      bstSnapshot(root,node.val,[node.val],`Found ${val} — deleting...`);
+      if(!node.left)return node.right;
+      if(!node.right)return node.left;
+      const successor=findMin(node.right);
+      bstSnapshot(root,successor.val,[],`Two children — replace with inorder successor ${successor.val}`);
+      node.val=successor.val;node.right=deleteNode(node.right,successor.val);
+    }
+    return node;
+  }
+  root=deleteNode(root,target);
+  const n2=[],e2=[];layoutBST(root,300,40,130,n2,e2);
+  vizSteps.push({type:'bst',nodes:n2,edges:e2,msg:`✅ Deleted ${target} — BST property maintained`,svgW:600,svgH:280});
+}
+function generateBSTInorder(vals){
+  let root=buildTree(vals);
+  bstSnapshot(root,null,[],`BST built. Starting inorder traversal (Left→Root→Right)`);
+  const result=[];
+  function inorder(node){if(!node)return;inorder(node.left);result.push(node.val);bstSnapshot(root,node.val,[...result],`Visit ${node.val} → Result: [${result.join(', ')}]`);inorder(node.right);}
+  inorder(root);
+  bstSnapshot(root,null,vals,`✅ Inorder complete: [${result.join(', ')}] — sorted ascending!`);
+}
+function generateBSTPreorder(vals){
+  let root=buildTree(vals);
+  bstSnapshot(root,null,[],`BST built. Starting preorder traversal (Root→Left→Right)`);
+  const result=[];
+  function preorder(node){if(!node)return;result.push(node.val);bstSnapshot(root,node.val,[...result],`Visit ${node.val} → Result: [${result.join(', ')}]`);preorder(node.left);preorder(node.right);}
+  preorder(root);
+  bstSnapshot(root,null,vals,`✅ Preorder complete: [${result.join(', ')}]`);
+}
+function generateBSTPostorder(vals){
+  let root=buildTree(vals);
+  bstSnapshot(root,null,[],`BST built. Starting postorder traversal (Left→Right→Root)`);
+  const result=[];
+  function postorder(node){if(!node)return;postorder(node.left);postorder(node.right);result.push(node.val);bstSnapshot(root,node.val,[...result],`Visit ${node.val} → Result: [${result.join(', ')}]`);}
+  postorder(root);
+  bstSnapshot(root,null,vals,`✅ Postorder complete: [${result.join(', ')}]`);
+}
+function generateBSTBFS(vals){
+  let root=buildTree(vals);
+  bstSnapshot(root,null,[],`Binary Tree built. Starting BFS (Level-order)`);
+  const result=[],queue=[root];
+  while(queue.length){
+    const node=queue.shift();result.push(node.val);
+    bstSnapshot(root,node.val,[...result],`Level visit: ${node.val} → Result: [${result.join(', ')}]`);
+    if(node.left)queue.push(node.left);if(node.right)queue.push(node.right);
+  }
+  bstSnapshot(root,null,vals,`✅ BFS complete: [${result.join(', ')}]`);
+}
+
+/* ── RENDER STEP ── */
+function renderVizStep(step){
+  const display=document.getElementById('vizDisplay');
+  document.getElementById('statStep').textContent=`${vizIdx} / ${vizSteps.length}`;
+  if(step.comparisons!==undefined)document.getElementById('statComp').textContent=step.comparisons;
+  if(step.swaps!==undefined)document.getElementById('statSwap').textContent=step.swaps;
+
+  if(step.type==='stack'){
+    const items=step.stack;
+    display.innerHTML=`
+      <div style="display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;min-height:140px;padding:1rem;
+        background:var(--bg2);border:1px solid var(--border);border-radius:12px;position:relative;">
+        <div style="color:var(--muted);font-size:.7rem;font-family:'JetBrains Mono',monospace;
+          position:absolute;left:1rem;bottom:.4rem;">BOTTOM</div>
+        <div style="color:var(--muted);font-size:.7rem;font-family:'JetBrains Mono',monospace;
+          position:absolute;left:1rem;top:.4rem;">TOP ↑</div>
+        ${items.map((v,i)=>{
+          const isHi=i===step.highlight;
+          return `<div style="background:${isHi?'var(--accent)':'var(--bg3)'};border:1.5px solid ${isHi?'var(--accent)':'var(--border)'};
+            border-radius:8px;padding:.4rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;
+            font-weight:700;color:${isHi?'#fff':'var(--text)'};transition:.3s;min-width:80px;text-align:center;
+            box-shadow:${isHi?'0 0 16px var(--glow)':'none'};">
+            ${v} ${i===items.length-1?'← TOP':''}
+          </div>`;
+        }).join('')}
+        ${!items.length?`<div style="color:var(--muted);font-style:italic;padding:1rem;">Stack is empty</div>`:''}
+      </div>
+      <div class="viz-log">${step.msg}</div>`;
+  }
+
+  if(step.type==='queue'){
+    display.innerHTML=`
+      <div style="display:flex;align-items:center;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;
+        padding:1rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px;">
+        <span style="color:var(--accent2);font-size:.75rem;font-family:'JetBrains Mono',monospace;font-weight:700;">FRONT →</span>
+        ${step.queue.map((v,i)=>{
+          const isHi=i===step.highlight;
+          return `<div style="background:${isHi?'var(--accent)':'var(--bg3)'};border:1.5px solid ${isHi?'var(--accent)':'var(--border)'};
+            border-radius:8px;padding:.45rem .9rem;font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:700;
+            color:${isHi?'#fff':'var(--text)'};transition:.3s;
+            box-shadow:${isHi?'0 0 16px var(--glow)':'none'};">${v}</div>`;
+        }).join(`<span style="color:var(--muted);">›</span>`)}
+        <span style="color:var(--accent2);font-size:.75rem;font-family:'JetBrains Mono',monospace;font-weight:700;">→ REAR</span>
+        ${!step.queue.length?`<span style="color:var(--muted);font-style:italic;">Empty queue</span>`:''}
+      </div>
+      <div class="viz-log">${step.msg}</div>`;
+  }
+
+  if(step.type==='bars'){
+    const max=Math.max(...step.arr);
+    display.innerHTML=`
+      <div style="display:flex;align-items:flex-end;gap:6px;height:200px;padding:1rem;
+        background:var(--bg2);border:1px solid var(--border);border-radius:12px;">
+        ${step.arr.map((v,i)=>{
+          let color='var(--bg3)';let border='1px solid var(--border)';
+          if(step.comparing&&step.comparing.includes(i)){color='rgba(255,209,102,.25)';border='1px solid var(--yellow)';}
+          if(step.sorted&&step.sorted.includes(i)){color='rgba(0,214,143,.2)';border='1px solid var(--green)';}
+          if(step.swapping&&step.swapping.includes(i)){color='rgba(108,99,255,.3)';border='1px solid var(--accent)';}
+          return `<div style="flex:1;background:${color};border-radius:4px 4px 0 0;border:${border};
+            height:${(v/max)*170}px;min-height:8px;
+            display:flex;align-items:flex-end;justify-content:center;
+            padding-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text);
+            transition:height .3s,background .3s;">${v}</div>`;
+        }).join('')}
+      </div>
+      <div class="viz-log">${step.msg||''}</div>`;
+  }
+
+  if(step.type==='search-bars'){
+    const max=Math.max(...step.arr);
+    display.innerHTML=`
+      <div style="display:flex;align-items:flex-end;gap:6px;height:200px;padding:1rem;
+        background:var(--bg2);border:1px solid var(--border);border-radius:12px;">
+        ${step.arr.map((v,i)=>{
+          let color='var(--bg3)';let border='1px solid var(--border)';
+          if(step.range&&i>=step.range[0]&&i<=step.range[1]){color='rgba(108,99,255,.15)';border='1px solid var(--accent3)';}
+          if(step.mid===i){color='rgba(255,209,102,.25)';border='1px solid var(--yellow)';}
+          if(step.found===i){color='rgba(0,214,143,.3)';border='1px solid var(--green)';}
+          if(step.eliminated&&step.range&&(i<step.range[0]||i>step.range[1])){color='rgba(0,0,0,.1)';border='1px solid var(--border)';}
+          return `<div style="flex:1;background:${color};border-radius:4px 4px 0 0;border:${border};
+            height:${(v/max)*170}px;min-height:8px;
+            display:flex;align-items:flex-end;justify-content:center;
+            padding-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text);
+            transition:height .3s,background .3s;">${v}</div>`;
+        }).join('')}
+      </div>
+      <div class="viz-log">${step.msg||''}</div>`;
+  }
+
+  if(step.type==='ll'){
+    display.innerHTML=`<div class="ll-display">
+      ${step.nodes.map((n,i)=>`
+        <div class="ll-node ${n.highlight?'highlighted':''} ${n.isNew?'new-node':''}">${n.val}</div>
+        ${i<step.nodes.length-1?'<span class="ll-arrow">→</span>':''}
+      `).join('')}
+      <span class="ll-null">→ NULL</span>
+    </div>
+    <div class="viz-log">${step.msg}</div>`;
+  }
+
+  if(step.type==='bst'){
+    const W=step.svgW||600,H=step.svgH||280;
+    display.innerHTML=`
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:auto;padding:1rem;">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:280px;">
+          ${step.edges.map(e=>`<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="var(--border)" stroke-width="2"/>`).join('')}
+          ${step.nodes.map(n=>{
+            let fill='var(--bg3)',stroke='var(--border)',tc='var(--text)';
+            if(n.active){fill='rgba(108,99,255,.3)';stroke='var(--accent)';tc='var(--accent2)';}
+            if(n.visited){fill='rgba(0,214,143,.2)';stroke='var(--green)';tc='var(--green)';}
+            if(n.inserted){fill='rgba(0,229,255,.2)';stroke='var(--neon)';tc='var(--neon)';}
+            return `<g>
+              <circle cx="${n.x}" cy="${n.y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+              <text x="${n.x}" y="${n.y+5}" text-anchor="middle" fill="${tc}" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">${n.val}</text>
+            </g>`;
+          }).join('')}
+        </svg>
+      </div>
+      <div class="viz-log">${step.msg}</div>`;
+  }
+
+  if(step.type==='graph'){
+    const pos=step.pos;
+    const W=560,H=360;
+    const edges=[];
+    const drawnEdges=new Set();
+    step.nodes.forEach(n=>{
+      (step.graph[n]||[]).forEach(nb=>{
+        const key=[Math.min(n,nb),Math.max(n,nb)].join('-');
+        if(!drawnEdges.has(key)){drawnEdges.add(key);edges.push([n,nb]);}
+      });
+    });
+    display.innerHTML=`
+      <div class="graph-svg-wrap">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:360px;">
+          ${edges.map(([a,b])=>`<line x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}" stroke="var(--border)" stroke-width="2"/>`).join('')}
+          ${step.nodes.map(n=>{
+            const isVisited=step.visited.includes(n)||step.visited.has?.[n];
+            const isCurrent=step.current===n;
+            const isResult=step.result.includes(n);
+            let fill='var(--bg3)',stroke='var(--border)',tc='var(--muted)';
+            if(isResult){fill='rgba(0,214,143,.25)';stroke='var(--green)';tc='var(--green)';}
+            if(isCurrent){fill='rgba(108,99,255,.4)';stroke='var(--accent)';tc='var(--accent2)';}
+            return `<g>
+              <circle cx="${pos[n].x}" cy="${pos[n].y}" r="24" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+              <text x="${pos[n].x}" y="${pos[n].y+5}" text-anchor="middle" fill="${tc}" font-family="JetBrains Mono,monospace" font-size="14" font-weight="700">${n}</text>
+            </g>`;
+          }).join('')}
+        </svg>
+        <div style="color:var(--muted);font-size:.75rem;margin-top:.4rem;font-family:'JetBrains Mono',monospace;">
+          Result order: [${step.result.join(' → ')}]
+        </div>
+      </div>
+      <div class="viz-log">${step.msg}</div>`;
+  }
+}
+
+/* ── INITIAL LOAD ── */
+window.addEventListener('DOMContentLoaded',()=>{ pageHistory=['home']; renderHome(); });
+</script>
+</body>
+</html>
